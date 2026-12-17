@@ -1,66 +1,56 @@
-// Popup: base URL + token, "Bağlan", "Şimdi senkronize et".
+// Clicking the icon: check the login on the site, check the tab is SRS GE 250, then import its Activities.
 const $ = (id) => document.getElementById(id);
-const DEFAULT_BASE = "http://localhost:3000";
-const IS_ADMIN_EXT = document.documentElement.dataset.ext === "admin";
+const DEFAULT_BASE = "http://localhost:3001";
 
-function setStatus(el, text, kind) { el.textContent = text; el.className = "status " + (kind || ""); }
-function send(msg) {
-  return new Promise((resolve) => chrome.runtime.sendMessage(msg, (r) => resolve(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : r)));
-}
-function normalizeBase(v) { return (v || DEFAULT_BASE).trim().replace(/\/+$/, ""); }
-function isBuiltinHost(base) { return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base); }
-
-async function ensurePermission(base) {
-  if (isBuiltinHost(base)) return true;
-  let u;
-  try { u = new URL(base); } catch (e) { return false; }
-  if (u.protocol !== "https:") return false; // only https://*/* is in optional_host_permissions
-  const origins = [u.origin + "/*"];
-  return chrome.permissions.request({ origins });
-}
-
-async function init() {
-  const { baseUrl, token, me, autoImport } = await chrome.storage.local.get(["baseUrl", "token", "me", "autoImport"]);
-  $("baseUrl").value = baseUrl || DEFAULT_BASE;
-  $("token").value = token || "";
-  if ($("autoImport")) $("autoImport").checked = !!autoImport;
-  if (me) showMe(me);
-}
-
-function showMe(me) {
-  if (IS_ADMIN_EXT && !me.is_admin) setStatus($("status"), "Bağlı: " + me.name + " — UYARI: bu hesap yönetici değil, aktarım reddedilecek.", "warn");
-  else setStatus($("status"), "Bağlı: " + me.name, "ok");
-}
-
-$("connect").addEventListener("click", async () => {
-  const baseUrl = normalizeBase($("baseUrl").value);
-  const token = $("token").value.trim();
-  if (!token) return setStatus($("status"), "Token girin.", "err");
-  // permissions.request must run inside the click gesture, before other awaits
-  const allowed = await ensurePermission(baseUrl);
-  if (!allowed) return setStatus($("status"), "Bu adres için izin verilmedi (yalnızca https veya localhost)", "err");
-  setStatus($("status"), "Bağlanıyor…");
-  const res = await send({ type: "me", baseUrl, token });
-  if (!res || !res.ok) {
-    await chrome.storage.local.remove("me");
-    return setStatus($("status"), "Bağlanılamadı: " + ((res && res.error) || "?"), "err");
+function setStatus(el, text, kind, link) {
+  el.textContent = text;
+  el.className = "status " + (kind || "");
+  if (link) {
+    const a = document.createElement("a");
+    a.href = link.href; a.textContent = link.text; a.target = "_blank";
+    el.append(" ", a);
   }
-  await chrome.storage.local.set({ baseUrl, token, me: res.data });
-  showMe(res.data);
-});
+}
+const send = (msg) => new Promise((resolve) =>
+  chrome.runtime.sendMessage(msg, (r) => resolve(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : r)));
+const ask = (tabId, msg) => new Promise((resolve) =>
+  chrome.tabs.sendMessage(tabId, msg, (r) => resolve(chrome.runtime.lastError ? null : r)));
 
-if ($("autoImport")) $("autoImport").addEventListener("change", (e) => chrome.storage.local.set({ autoImport: e.target.checked }));
+async function run() {
+  const { baseUrl } = await chrome.storage.local.get("baseUrl");
+  const base = (baseUrl || DEFAULT_BASE).replace(/\/+$/, "");
+  $("baseUrl").value = base;
 
-if ($("syncNow")) $("syncNow").addEventListener("click", async () => {
+  const me = await send({ type: "me" });
+  if (!me || !me.ok) {
+    if (me && me.code === "login") return setStatus($("status"), "Sitede giriş yapmamışsın.", "err", { href: base + "/login", text: "Giriş yap" });
+    return setStatus($("status"), (me && me.error) || "Siteye ulaşılamadı.", "err");
+  }
+  if (!me.data.is_admin) return setStatus($("status"), me.data.name + " yönetici değil; aktarım sadece yöneticiler içindir.", "err");
+  setStatus($("status"), "Giriş: " + me.data.name, "ok");
+
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab) return;
-  setStatus($("syncStatus"), "Senkronize ediliyor…");
-  chrome.tabs.sendMessage(tab.id, { type: "syncNow" }, (res) => {
-    if (chrome.runtime.lastError || !res) return setStatus($("syncStatus"), "Önce SRS'te GE 250 sayfasını açın.", "err");
-    if (!res.ok) return setStatus($("syncStatus"), "Hata: " + res.error, "err");
-    const d = res.data || {};
-    setStatus($("syncStatus"), "Tamam. Eklenen: " + ((d.added || []).length) + ", kaldırılan: " + ((d.removed || []).length) + ((d.unknown || []).length ? ", sitede bilinmeyen: " + d.unknown.length : ""), "ok");
-  });
+  const page = tab && (await ask(tab.id, { type: "collectActivities" }));
+  if (!page || !page.ok) return setStatus($("result"), "Bu sekme SRS GE 250 sayfası değil. SRS'te GE 250'yi açıp tekrar tıkla.", "warn");
+  if (!page.events.length) return setStatus($("result"), "Activities tablosunda etkinlik yok.", "warn");
+
+  setStatus($("result"), page.events.length + " etkinlik aktarılıyor…");
+  const res = await send({ type: "import", events: page.events });
+  $("again").hidden = false;
+  if (!res || !res.ok) return setStatus($("result"), "Hata: " + ((res && res.error) || "bilinmeyen"), "err");
+  const d = res.data || {};
+  const errs = (d.errors || []).map((e) => e.srs_id + ": " + [].concat(e.messages || []).join(", "));
+  setStatus($("result"), d.imported + " etkinlik siteye aktarıldı." + (errs.length ? "\nHatalı: " + errs.join("; ") : ""), errs.length ? "warn" : "ok");
+}
+
+$("again").addEventListener("click", () => { $("again").hidden = true; run(); });
+$("baseUrl").addEventListener("change", async (e) => {
+  const v = e.target.value.trim().replace(/\/+$/, "");
+  if (v && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v)) {
+    try { await chrome.permissions.request({ origins: [new URL(v).origin + "/*"] }); } catch (err) {}
+  }
+  await chrome.storage.local.set({ baseUrl: v || DEFAULT_BASE });
+  run();
 });
 
-init();
+run();

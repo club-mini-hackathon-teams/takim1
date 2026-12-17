@@ -5,7 +5,8 @@ import { CATEGORIES } from "../db.js";
 const TITLE_MAX = 80;
 const DEFAULT_DESCRIPTION = "GE 250 etkinliği (SRS'ten aktarıldı).";
 const HOUR = 60 * 60 * 1000;
-const LEAD_TIME = HOUR;
+// remind_at is the last reminder (2 hours before); the one a day before is worked out from starts_at
+const LEAD_TIME = 2 * HOUR;
 
 const squish = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
 const truncate = (text, max) => (text.length > max ? text.slice(0, max - 3) + "..." : text);
@@ -28,7 +29,7 @@ function transaction(db, fn) {
   }
 }
 
-// Mirrors Listing.import_from_srs: returns { srs_id, id } or { srs_id, messages }.
+// Creates or updates one event by its SRS id: returns { srs_id, id } or { srs_id, messages }.
 function importFromSrs(db, owner, attributes = {}) {
   const srsId = squish(attributes.srs_id) || null;
   const title = truncate(squish(attributes.title), TITLE_MAX);
@@ -68,7 +69,7 @@ export default function apiRoutes(db) {
   const router = Router();
 
   router.use((req, res, next) => {
-    res.set("Access-Control-Allow-Origin", "*");
+    if (req.get("Authorization")) res.set("Access-Control-Allow-Origin", "*"); // token clients only; cookies never cross-site
     res.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
     res.set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
     if (req.method === "OPTIONS") return res.sendStatus(204);
@@ -78,8 +79,10 @@ export default function apiRoutes(db) {
   router.use((req, res, next) => {
     const match = /^Bearer\s+(.+)$/i.exec(req.get("Authorization") || "");
     const token = match && match[1].trim();
-    const user = token && db.prepare("SELECT * FROM users WHERE api_token = ?").get(token);
-    if (!user) return res.status(401).json({ error: "Geçersiz eklenti anahtarı" });
+    const user = token
+      ? db.prepare("SELECT * FROM users WHERE api_token = ?").get(token)
+      : req.session?.userId && db.prepare("SELECT * FROM users WHERE id = ?").get(req.session.userId);
+    if (!user) return res.status(401).json({ error: token ? "Geçersiz eklenti anahtarı" : "Siteye giriş yapmalısın" });
     req.user = user;
     next();
   });

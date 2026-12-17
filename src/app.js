@@ -15,15 +15,19 @@ export function buildApp({ db = openDb() } = {}) {
   app.set("views", root + "views");
 
   app.use(express.static(root + "public"));
-  app.use("/api", express.json(), apiRoutes(db));
-
-  app.use(express.urlencoded({ extended: false }));
+  // Hotwire (Turbo + Stimulus) straight from node_modules, loaded through the import map in the layout
+  app.get("/vendor/turbo.js", (req, res) => res.sendFile(root + "node_modules/@hotwired/turbo/dist/turbo.es2017-esm.js"));
+  app.get("/vendor/stimulus.js", (req, res) => res.sendFile(root + "node_modules/@hotwired/stimulus/dist/stimulus.js"));
   app.use(session({
     secret: process.env.SESSION_SECRET || "dev-only-secret-change-me",
     resave: false,
     saveUninitialized: false,
     cookie: { httpOnly: true, sameSite: "lax" },
   }));
+  // The extensions call the API with the browser's site login (session cookie); a Bearer token still works for scripts.
+  app.use("/api", express.json(), apiRoutes(db));
+
+  app.use(express.urlencoded({ extended: false }));
   app.use(webRoutes(db));
   return app;
 }

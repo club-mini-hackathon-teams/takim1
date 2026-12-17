@@ -1,52 +1,43 @@
-// Service worker: ALL network calls to the Bilkent Activities site happen here
-// (content scripts message us), so the SRS page origin never talks to our API.
-const DEFAULT_BASE = "http://localhost:3000";
+// Service worker: all calls to the Bilkent Activities site happen here, never from the SRS page.
+const DEFAULT_BASE = "http://localhost:3001";
 
-async function getConfig() {
-  const { baseUrl, token } = await chrome.storage.local.get(["baseUrl", "token"]);
-  return { baseUrl: (baseUrl || DEFAULT_BASE).replace(/\/+$/, ""), token: token || "" };
+async function getBase() {
+  const { baseUrl } = await chrome.storage.local.get("baseUrl");
+  return (baseUrl || DEFAULT_BASE).replace(/\/+$/, "");
 }
 
-async function api(method, path, body, override) {
-  const cfg = Object.assign(await getConfig(), override || {});
-  cfg.baseUrl = cfg.baseUrl.replace(/\/+$/, "");
-  if (!cfg.token) throw new Error("Token girilmemiş. Eklenti simgesine tıklayıp bağlanın.");
+// The browser sends the Bilkent Activities login cookie with the request, so whoever is
+// logged in on the site is the one the extension acts for. No token to copy.
+async function api(method, path, body) {
+  const base = await getBase();
   let res;
   try {
-    res = await fetch(cfg.baseUrl + path, {
+    res = await fetch(base + path, {
       method,
-      headers: { Authorization: "Bearer " + cfg.token, "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "include",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch (e) {
-    throw new Error("Siteye ulaşılamadı (" + cfg.baseUrl + ")");
+    throw new Error("Siteye ulaşılamadı (" + base + ")");
   }
   let data = null;
   try { data = await res.json(); } catch (e) {}
-  if (res.status === 401) throw new Error("Token geçersiz (401).");
+  if (res.status === 401) throw Object.assign(new Error("Siteye giriş yapmalısın."), { code: "login" });
   if (!res.ok) throw new Error((data && (data.error || data.message)) || "HTTP " + res.status);
   return data;
 }
 
-async function handle(msg) {
-  switch (msg && msg.type) {
-    case "me":
-      return api("GET", "/api/me", null, msg.baseUrl ? { baseUrl: msg.baseUrl, token: msg.token } : null);
-    case "import": {
-      const result = await api("POST", "/api/srs_events", { events: msg.events });
-      await chrome.storage.local.set({ lastImport: { at: Date.now(), imported: result && result.imported } });
-      return result;
-    }
-    default:
-      throw new Error("Bilinmeyen mesaj");
-  }
+function reply(promise, sendResponse) {
+  promise.then(
+    (data) => sendResponse({ ok: true, data }),
+    (err) => sendResponse({ ok: false, error: String((err && err.message) || err), code: err && err.code })
+  );
+  return true;
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (!msg || !["me", "import"].includes(msg.type)) return false;
-  handle(msg).then(
-    (data) => sendResponse({ ok: true, data }),
-    (err) => sendResponse({ ok: false, error: String((err && err.message) || err) })
-  );
-  return true;
+  if (msg && msg.type === "me") return reply(api("GET", "/api/me"), sendResponse);
+  if (msg && msg.type === "import") return reply(api("POST", "/api/srs_events", { events: msg.events }), sendResponse);
+  return false;
 });

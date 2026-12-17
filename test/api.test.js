@@ -30,7 +30,7 @@ const sync = (srs_ids, user = student) => api("PUT", "/registrations", user, srs
 const regCount = (user = student) => db.prepare("SELECT count(*) AS n FROM registrations WHERE user_id = ?").get(user.id).n;
 
 test("auth: missing or bad token is 401, /me shows who is connected, CORS preflight", async () => {
-  assert.deepEqual((await api("GET", "/me")).body, { error: "Geçersiz eklenti anahtarı" });
+  assert.deepEqual((await api("GET", "/me")).body, { error: "Siteye giriş yapmalısın" });
   assert.equal((await api("GET", "/me", "nope")).status, 401);
   const me = await api("GET", "/me", student);
   assert.equal(me.status, 200);
@@ -100,7 +100,7 @@ test("registration sync: adds (with unknown), idempotent, removes cancelled, upg
   assert.deepEqual(res.body.unknown, ["NOPE"]);
   const upgraded = db.prepare("SELECT * FROM registrations WHERE user_id = ? AND event_id = ?").get(student.id, s3.id);
   assert.equal(upgraded.source, "srs");
-  assert.equal(upgraded.remind_at, new Date(Date.parse(s3.starts_at) - HOUR).toISOString());
+  assert.equal(upgraded.remind_at, new Date(Date.parse(s3.starts_at) - 2 * HOUR).toISOString(), "last reminder 2 hours before");
 
   res = await sync(["S-1", "S-2", "S-3"]);
   assert.deepEqual(res.body, { added: [], removed: [], unknown: [] });
@@ -133,17 +133,17 @@ test("registration sync: missing srs_ids is 400 and removes nothing; empty list 
   assert.equal(regCount(), 0);
 });
 
-test("reminders: sent once, only when due, never for removed registrations or ended events", async () => {
+test("reminders: a day before and 2 hours before, each once, never for removed registrations or ended events", async () => {
   await importEvents([
     { srs_id: "R-1", title: "Hatırlatılacak", starts_at: future(0.5), location: "Mithat Çoruh" },
     { srs_id: "R-2", title: "İptal edilecek", starts_at: future(0.5) },
-    { srs_id: "R-3", title: "Uzak", starts_at: future(24) },
+    { srs_id: "R-3", title: "Uzak", starts_at: future(30) },
   ]);
   await sync(["R-1", "R-2", "R-3"], other);
   await sync(["R-1", "R-3"], other); // R-2 cancelled on SRS
 
   const due = dueReminders(db);
-  assert.deepEqual(due.map((r) => r.title), ["Hatırlatılacak"]);
+  assert.deepEqual(due.map((r) => `${r.title}/${r.stage}`), ["Hatırlatılacak/final"], "30 hours away: nothing yet for Uzak");
 
   const sent = [];
   sendDueReminders(db, new Date(), (msg) => sent.push(msg));
@@ -154,12 +154,14 @@ test("reminders: sent once, only when due, never for removed registrations or en
   sendDueReminders(db, new Date(), (msg) => sent.push(msg));
   assert.equal(sent.length, 1, "not sent twice");
 
-  // Far in the future R-3 is due, but by then R-1 has ended and was already reminded anyway
-  const later = new Date(Date.now() + 23.5 * HOUR);
-  sendDueReminders(db, later, (msg) => sent.push(msg));
-  assert.deepEqual(sent.map((m) => m.event.title), ["Hatırlatılacak", "Uzak"]);
+  // 24 hours before R-3: the "day" reminder; 2 hours before: the last one. R-1 has ended by then.
+  sendDueReminders(db, new Date(Date.now() + 7 * HOUR), (msg) => sent.push(msg));
+  sendDueReminders(db, new Date(Date.now() + 8 * HOUR), (msg) => sent.push(msg));
+  sendDueReminders(db, new Date(Date.now() + 28.5 * HOUR), (msg) => sent.push(msg));
+  sendDueReminders(db, new Date(Date.now() + 29 * HOUR), (msg) => sent.push(msg));
+  assert.deepEqual(sent.map((m) => `${m.event.title}/${m.stage}`), ["Hatırlatılacak/final", "Uzak/day", "Uzak/final"]);
 
   // Ended events are skipped even if never reminded
-  db.prepare("UPDATE registrations SET reminded_at = NULL").run();
+  db.prepare("UPDATE registrations SET reminded_at = NULL, day_reminded_at = NULL").run();
   assert.deepEqual(dueReminders(db, new Date(Date.now() + 100 * HOUR)), []);
 });

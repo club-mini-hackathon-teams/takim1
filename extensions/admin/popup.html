@@ -8,13 +8,14 @@
 <body>
   <h1>Bilkent Activities</h1>
   <p class="sub">GE 250 Admin</p>
-  <label>Site adresi<input id="baseUrl" type="url" placeholder="http://localhost:3000"></label>
-  <label>Token <small>(sitede profil sayfanızdan kopyalayın)</small><input id="token" type="password" autocomplete="off"></label>
-  <button id="connect">Bağlan</button>
-  <p id="status" class="status"></p>
-  <hr>
-  <label class="check"><input id="autoImport" type="checkbox"> Otomatik aktar (GE 250 sayfası açılınca)</label>
-  <p class="note">SRS GE 250 sayfasında sağ altta çıkan panelden "Siteye aktar" ile etkinlikleri siteye ekleyin. Yalnızca yönetici hesapları aktarabilir.</p>
+  <p id="status" class="status">Kontrol ediliyor…</p>
+  <p id="result" class="status"></p>
+  <button id="again" class="secondary" hidden>Tekrar aktar</button>
+  <details>
+    <summary>Site adresi</summary>
+    <input id="baseUrl" type="url" placeholder="http://localhost:3001">
+  </details>
+  <p class="note">SRS'te GE 250 sayfası açıkken simgeye tıklayın: "Activities" tablosundaki etkinlikler siteye aktarılır. Sitede yönetici hesabıyla giriş yapmış olmanız yeterli.</p>
   <script src="popup.js"></script>
 </body>
 </html>

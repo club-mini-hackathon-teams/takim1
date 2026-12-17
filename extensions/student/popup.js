@@ -1,66 +1,53 @@
-// Popup: base URL + token, "Bağlan", "Şimdi senkronize et".
+// Shows who is logged in on the site (the extension acts for that account) and offers a manual sync.
 const $ = (id) => document.getElementById(id);
-const DEFAULT_BASE = "http://localhost:3000";
-const IS_ADMIN_EXT = document.documentElement.dataset.ext === "admin";
+const DEFAULT_BASE = "http://localhost:3001";
 
-function setStatus(el, text, kind) { el.textContent = text; el.className = "status " + (kind || ""); }
-function send(msg) {
-  return new Promise((resolve) => chrome.runtime.sendMessage(msg, (r) => resolve(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : r)));
-}
-function normalizeBase(v) { return (v || DEFAULT_BASE).trim().replace(/\/+$/, ""); }
-function isBuiltinHost(base) { return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base); }
-
-async function ensurePermission(base) {
-  if (isBuiltinHost(base)) return true;
-  let u;
-  try { u = new URL(base); } catch (e) { return false; }
-  if (u.protocol !== "https:") return false; // only https://*/* is in optional_host_permissions
-  const origins = [u.origin + "/*"];
-  return chrome.permissions.request({ origins });
-}
-
-async function init() {
-  const { baseUrl, token, me, autoImport } = await chrome.storage.local.get(["baseUrl", "token", "me", "autoImport"]);
-  $("baseUrl").value = baseUrl || DEFAULT_BASE;
-  $("token").value = token || "";
-  if ($("autoImport")) $("autoImport").checked = !!autoImport;
-  if (me) showMe(me);
-}
-
-function showMe(me) {
-  if (IS_ADMIN_EXT && !me.is_admin) setStatus($("status"), "Bağlı: " + me.name + " — UYARI: bu hesap yönetici değil, aktarım reddedilecek.", "warn");
-  else setStatus($("status"), "Bağlı: " + me.name, "ok");
-}
-
-$("connect").addEventListener("click", async () => {
-  const baseUrl = normalizeBase($("baseUrl").value);
-  const token = $("token").value.trim();
-  if (!token) return setStatus($("status"), "Token girin.", "err");
-  // permissions.request must run inside the click gesture, before other awaits
-  const allowed = await ensurePermission(baseUrl);
-  if (!allowed) return setStatus($("status"), "Bu adres için izin verilmedi (yalnızca https veya localhost)", "err");
-  setStatus($("status"), "Bağlanıyor…");
-  const res = await send({ type: "me", baseUrl, token });
-  if (!res || !res.ok) {
-    await chrome.storage.local.remove("me");
-    return setStatus($("status"), "Bağlanılamadı: " + ((res && res.error) || "?"), "err");
+function setStatus(el, text, kind, link) {
+  el.textContent = text;
+  el.className = "status " + (kind || "");
+  if (link) {
+    const a = document.createElement("a");
+    a.href = link.href; a.textContent = link.text; a.target = "_blank";
+    el.append(" ", a);
   }
-  await chrome.storage.local.set({ baseUrl, token, me: res.data });
-  showMe(res.data);
-});
+}
+const send = (msg) => new Promise((resolve) =>
+  chrome.runtime.sendMessage(msg, (r) => resolve(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : r)));
 
-if ($("autoImport")) $("autoImport").addEventListener("change", (e) => chrome.storage.local.set({ autoImport: e.target.checked }));
+async function base() {
+  const { baseUrl } = await chrome.storage.local.get("baseUrl");
+  return (baseUrl || DEFAULT_BASE).replace(/\/+$/, "");
+}
 
-if ($("syncNow")) $("syncNow").addEventListener("click", async () => {
+async function showLogin() {
+  const b = await base();
+  $("baseUrl").value = b;
+  const me = await send({ type: "me" });
+  if (me && me.ok) return setStatus($("status"), "Giriş: " + me.data.name + " (" + me.data.email + ")", "ok", { href: b + "/profile#hatirlatmalar", text: "Hatırlatmalarım" });
+  if (me && me.code === "login") return setStatus($("status"), "Sitede giriş yapmamışsın; hatırlatma kurulamaz.", "err", { href: b + "/login", text: "Giriş yap" });
+  setStatus($("status"), (me && me.error) || "Siteye ulaşılamadı.", "err");
+}
+
+$("syncNow").addEventListener("click", async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab) return;
   setStatus($("syncStatus"), "Senkronize ediliyor…");
   chrome.tabs.sendMessage(tab.id, { type: "syncNow" }, (res) => {
-    if (chrome.runtime.lastError || !res) return setStatus($("syncStatus"), "Önce SRS'te GE 250 sayfasını açın.", "err");
+    if (chrome.runtime.lastError || !res) return setStatus($("syncStatus"), "Önce SRS'te GE 250 sayfasını aç.", "err");
     if (!res.ok) return setStatus($("syncStatus"), "Hata: " + res.error, "err");
     const d = res.data || {};
-    setStatus($("syncStatus"), "Tamam. Eklenen: " + ((d.added || []).length) + ", kaldırılan: " + ((d.removed || []).length) + ((d.unknown || []).length ? ", sitede bilinmeyen: " + d.unknown.length : ""), "ok");
+    setStatus($("syncStatus"), "Tamam. Kurulan: " + (d.added || []).length + ", silinen: " + (d.removed || []).length +
+      ((d.unknown || []).length ? "\nSitede olmayan etkinlik: " + d.unknown.length + " (admin henüz aktarmamış)" : ""), "ok");
   });
 });
 
-init();
+$("baseUrl").addEventListener("change", async (e) => {
+  const v = e.target.value.trim().replace(/\/+$/, "");
+  if (v && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v)) {
+    try { await chrome.permissions.request({ origins: [new URL(v).origin + "/*"] }); } catch (err) {}
+  }
+  await chrome.storage.local.set({ baseUrl: v || DEFAULT_BASE });
+  showLogin();
+});
+
+showLogin();

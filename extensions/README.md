@@ -18,15 +18,12 @@
 1. Chrome'da `chrome://extensions` adresini açın.
 2. Sağ üstten **Geliştirici modu**nu açın.
 3. **Paketlenmemiş öğe yükle**'ye tıklayın ve `extensions/student` (yöneticiyseniz `extensions/admin`) klasörünü seçin.
-4. Eklenti simgesine tıklayın. **Site adresi**ni girin (varsayılan `http://localhost:3000`). `https://` ile başlayan başka bir adres girerseniz Chrome o adres için izin ister.
-5. **Token**'ı girip **Bağlan**'a basın. "Bağlı: Adınız" yazısını görmelisiniz.
-
-### Token nasıl alınır?
-Bilkent Activities sitesinde giriş yapın, **profil sayfanıza** gidin ve oradaki API token'ını kopyalayın. Token yalnızca bu tarayıcıda (`chrome.storage.local`) saklanır.
+4. Aynı tarayıcıda Bilkent Activities sitesine giriş yapın. Eklenti simgesine tıklayınca "Giriş: Adınız" yazar. Token girmek gerekmez; site farklı bir adresteyse popup'taki **Site adresi** bölümünden değiştirin (varsayılan `http://localhost:3001`).
+5. **Admin eklentisi:** SRS'te GE 250 sayfası açıkken simgeye tıklayın; "Activities" tablosu siteye aktarılır.
 
 ## Gizlilik
 
-- Eklentiler yalnızca `stars.bilkent.edu.tr/srs/` altındaki **GE 250 sayfasında** çalışır. Sayfa metninde "GE 250" yoksa hiçbir şey yapmaz.
+- Eklentiler yalnızca SRS ve `stars.bilkent.edu.tr/ge250/` altındaki **GE 250 sayfasında** çalışır. Sayfa metninde "GE 250" yoksa hiçbir şey yapmaz.
 - **Çerezleri ve şifreleri hiçbir zaman okumaz.** `cookies` izni yoktur.
 - **Sizin yerinize hiçbir zaman tıklamaz, kayıt yapmaz veya kayıt iptal etmez.** Öğrenci eklentisi `confirm()` ve `alert()` pencerelerini yalnızca *izler*. Pencereler aynen gösterilir ve cevabınız değiştirilmez.
 - Siteye yalnızca etkinlik bilgileri (admin) ya da kayıtlı olduğunuz etkinliklerin SRS kimlikleri (öğrenci) gönderilir.

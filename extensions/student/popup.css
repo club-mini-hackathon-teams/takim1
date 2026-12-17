@@ -12,3 +12,7 @@ hr{border:0;border-top:2px dashed #1f1a14;margin:14px 0}
 .status{min-height:1em;margin:8px 0 0;font-size:13px}
 .status.ok{color:#2f6b2f}.status.err{color:#b3412c}.status.warn{color:#8a5a00}
 .note{font-size:11px;opacity:.75}
+.status{white-space:pre-line}
+details{margin-top:14px;font-size:12px}summary{cursor:pointer}
+details input{margin-top:6px}
+.status a{color:inherit;font-weight:600}

@@ -8,14 +8,15 @@
 <body>
   <h1>Bilkent Activities</h1>
   <p class="sub">GE 250 Hatırlatıcı</p>
-  <label>Site adresi<input id="baseUrl" type="url" placeholder="http://localhost:3000"></label>
-  <label>Token <small>(sitede profil sayfanızdan kopyalayın)</small><input id="token" type="password" autocomplete="off"></label>
-  <button id="connect">Bağlan</button>
-  <p id="status" class="status"></p>
+  <p id="status" class="status">Kontrol ediliyor…</p>
   <hr>
   <button id="syncNow" class="secondary">Şimdi senkronize et</button>
   <p id="syncStatus" class="status"></p>
-  <p class="note">SRS'teki GE 250 sayfasını açtığınızda kayıtlarınız otomatik senkronize edilir. Eklenti hiçbir zaman sizin yerinize kayıt yapmaz.</p>
+  <details>
+    <summary>Site adresi</summary>
+    <input id="baseUrl" type="url" placeholder="http://localhost:3001">
+  </details>
+  <p class="note">SRS'te bir etkinliğe kaydolup kaydın onaylandığını gördüğünde hatırlatma kurulur; SRS'te iptal edersen silinir. Eklenti hiçbir zaman senin yerine kayıt yapmaz.</p>
   <script src="popup.js"></script>
 </body>
 </html>
