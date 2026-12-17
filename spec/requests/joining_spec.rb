@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Joining a listing", type: :request do
   let(:owner) { create_user(name: "İlan Sahibi") }
   let(:student) { create_user(name: "Katılan Öğrenci") }
-  let(:listing) { create_listing(owner:, capacity: 2) }
+  let(:listing) { create_listing(owner:) }
 
   def join(as:, target: listing)
     log_in(as)
@@ -14,7 +14,7 @@ RSpec.describe "Joining a listing", type: :request do
     it "gives the student a seat and lists them on the listing" do
       join(as: student)
 
-      expect(page_for(listing_path(listing))).to include("Katılan Öğrenci", "1 / 2", "Ayrıl")
+      expect(page_for(listing_path(listing))).to include("Katılan Öğrenci", "1</strong> kişi katılıyor", "Ayrıl")
     end
 
     it "shows it on the student's own home page" do
@@ -81,7 +81,7 @@ RSpec.describe "Joining a listing", type: :request do
   end
 
   describe "joining after the start" do
-    let(:running) { create_listing(owner:, starts_at: 1.hour.ago, ends_at: 1.hour.from_now, capacity: 1, late_join_allowed: true) }
+    let(:running) { create_listing(owner:, starts_at: 1.hour.ago, ends_at: 1.hour.from_now, late_join_allowed: true) }
 
     it "is possible only when the owner allowed it" do
       strict = create_listing(owner:, starts_at: 1.hour.ago, ends_at: 1.hour.from_now)
@@ -94,17 +94,8 @@ RSpec.describe "Joining a listing", type: :request do
       expect { post listing_participation_path(running) }.to change(Participation, :count).by(1)
     end
 
-    it "still respects the capacity and the end time" do
-      join(as: student, target: running)
-      expect(running.reload).to be_occupied
-
-      expect { join(as: create_user(name: "Geç Gelen"), target: running) }.not_to change(Participation, :count)
-
-      delete listing_participation_path(running) # Geç Gelen has no seat, nothing changes
-      log_in(student)
-      delete listing_participation_path(running)
-      expect(running.reload).to be_open
-
+    it "still respects the end time" do
+      running # created now, so it has ended two hours later
       travel_to(2.hours.from_now) do
         log_in(create_user(name: "Çok Geç"))
         expect { post listing_participation_path(running) }.not_to change(Participation, :count)
@@ -113,7 +104,7 @@ RSpec.describe "Joining a listing", type: :request do
 
     it "is off by default and set by the owner when posting" do
       log_in(owner)
-      attributes = { title: "Maç", description: "Gelin.", category: "sports", starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour, capacity: 5 }
+      attributes = { title: "Maç", description: "Gelin.", category: "sports", starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour }
 
       post listings_path, params: { listing: attributes }
       expect(Listing.last.late_join_allowed).to be(false)
@@ -123,36 +114,13 @@ RSpec.describe "Joining a listing", type: :request do
     end
   end
 
-  describe "when the seats run out" do
-    before do
-      join(as: student)
-      join(as: create_user(name: "Son Koltuk"))
-    end
+  describe "without a seat limit" do
+    it "lets everyone join and keeps the listing open" do
+      5.times { |i| join(as: create_user(name: "Öğrenci #{i}")) }
 
-    it "marks the listing as full and turns the next student away" do
-      expect(listing.reload).to be_occupied
-
-      expect { join(as: create_user(name: "Geç Kalan")) }.not_to change(Participation, :count)
-      expect(flash[:alert]).to eq("Bu ilanın kontenjanı doldu.")
-      expect(page_for(listing_path(listing))).to include("2 / 2")
-    end
-
-    it "reopens the listing when someone leaves" do
-      log_in(student)
-      delete listing_participation_path(listing)
-
-      expect(listing.reload).to be_open
-      expect(page_for(listing_path(listing))).to include("1 / 2")
-    end
-
-    it "stops the owner from cutting capacity below the people joined or reopening it" do
-      log_in(owner)
-
-      patch listing_path(listing), params: { listing: { capacity: 1 } }
-      expect(listing.reload.capacity).to eq(2)
-
-      patch listing_path(listing), params: { listing: { status: "open" } }
-      expect(listing.reload).to be_occupied
+      expect(listing.reload.participations_count).to eq(5)
+      expect(listing).to be_open
+      expect(page_for(listing_path(listing))).to include("5</strong> kişi katılıyor")
     end
   end
 
@@ -161,7 +129,7 @@ RSpec.describe "Joining a listing", type: :request do
       join(as: student)
 
       expect { delete listing_participation_path(listing) }.to change(Participation, :count).by(-1)
-      expect(page_for(listing_path(listing))).to include("0 / 2")
+      expect(page_for(listing_path(listing))).to include("0</strong> kişi katılıyor")
     end
 
     it "is not possible after the listing has finished" do

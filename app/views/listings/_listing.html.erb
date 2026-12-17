@@ -18,7 +18,7 @@
       <% if listing.group == "active" %>
         <span class="countdown"><%= days_left_label(listing) %></span><br>
       <% end %>
-      <%= [ listing.location.presence, "#{listing.participations_count} / #{listing.capacity} kişi" ].compact.join(" · ") %><br>
+      <%= [ listing.location.presence, "#{listing.participations_count} kişi" ].compact.join(" · ") %><br>
       <span class="listing-card__owner"><%= listing.user.name %> · <%= department_label(listing.user.department) %></span>
     </p>
   </div>

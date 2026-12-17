@@ -59,7 +59,6 @@ def seed_listing(user, category, idea, starts_at, status)
     starts_at: starts_at,
     ends_at: starts_at + Faker::Number.between(from: 2, to: 4).hours,
     location: Faker::Base.sample(LOCATIONS),
-    capacity: Faker::Number.between(from: 2, to: 20),
     status: status
   )
 end
@@ -68,19 +67,18 @@ LISTING_IDEAS.each do |category, ideas|
   ideas.each do |idea|
     starts_at = Faker::Date.between(from: 1.day.from_now, to: 30.days.from_now).in_time_zone
       .change(hour: Faker::Number.between(from: 9, to: 20))
-    status = Faker::Boolean.boolean(true_ratio: 0.85) ? :open : :occupied
-    seed_listing(Faker::Base.sample(users), category, idea, starts_at, status)
+    seed_listing(Faker::Base.sample(users), category, idea, starts_at, :open)
   end
 end
 
-# Some students join the upcoming listings; full or closed ones simply turn them away
+# Some students join the upcoming listings
 Listing.where(user: users).active.find_each do |listing|
   users.sample(Faker::Number.between(from: 0, to: 4), random: Faker::Config.random).each { |user| listing.add_participant(user) }
 end
 
 # A few running, past and cancelled listings so every group has something in it
 seed_listing(users.third, "study", LISTING_IDEAS["study"].last, 1.hour.ago, :open).update!(late_join_allowed: true)
-seed_listing(users.fourth, "music", LISTING_IDEAS["music"].first, 30.minutes.ago, :occupied)
+seed_listing(users.fourth, "music", LISTING_IDEAS["music"].first, 30.minutes.ago, :open)
 seed_listing(users.first, "sports", LISTING_IDEAS["sports"].first, 10.days.ago.change(hour: 18), :completed)
 seed_listing(users.second, "games", LISTING_IDEAS["games"].first, 3.days.ago.change(hour: 20), :completed)
 seed_listing(users.first, "social", LISTING_IDEAS["social"].first, 5.days.from_now.change(hour: 16), :cancelled)

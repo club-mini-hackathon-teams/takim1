@@ -4,7 +4,7 @@ require "rails_helper"
 RSpec.describe "Database rules" do
   let!(:owner) { create_user(name: "İlan Sahibi") }
   let!(:student) { create_user(name: "Öğrenci") }
-  let!(:listing) { create_listing(owner:, capacity: 2) }
+  let!(:listing) { create_listing(owner:) }
 
   def expect_refused(rule)
     expect { ActiveRecord::Base.transaction(requires_new: true) { yield } }
@@ -32,8 +32,8 @@ RSpec.describe "Database rules" do
       "blank title" => { title: " " }, "long title" => { title: "a" * 51 },
       "blank description" => { description: " " }, "long description" => { description: "a" * 251 },
       "long location" => { location: "a" * 101 }, "unlisted category" => { category: "astrology" },
-      "unlisted status" => { status: 9 }, "capacity above 30" => { capacity: 31 }, "capacity below 1" => { capacity: 0 },
-      "end before start" => { ends_at: listing.starts_at - 1.hour }, "more seats than capacity" => { participations_count: 3 },
+      "unlisted status" => { status: 9 }, "retired occupied status" => { status: 1 },
+      "end before start" => { ends_at: listing.starts_at - 1.hour }, "negative seat count" => { participations_count: -1 },
       "no late join choice" => { late_join_allowed: nil }
     }.each { |rule, change| expect_refused(rule) { listing.update_columns(change) } }
   end

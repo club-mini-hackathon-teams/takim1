@@ -32,10 +32,8 @@ RSpec.describe Listing, type: :model do
     expect(build_listing(location: "a" * 101)).not_to be_valid
   end
 
-  it "defaults capacity to 5 and keeps it between 1 and 30" do
-    expect(build_listing.capacity).to eq(5)
-    expect(build_listing(capacity: 0)).not_to be_valid
-    expect(build_listing(capacity: 31)).not_to be_valid
+  it "has no seat limit" do
+    expect(build_listing).not_to respond_to(:capacity)
   end
 
   it "only accepts listed categories and statuses" do

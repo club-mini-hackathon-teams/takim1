@@ -42,7 +42,6 @@ tr:
       other: "Diğer"
     statuses:
       open: "Açık"
-      occupied: "Dolu"
       cancelled: "İptal"
       completed: "Bitti"
 
@@ -67,7 +66,6 @@ tr:
         starts_at: "Başlangıç"
         ends_at: "Bitiş"
         location: "Konum"
-        capacity: "Kontenjan"
         status: "Durum"
         late_join_allowed: "Geç katılım"
     errors:
@@ -76,16 +74,11 @@ tr:
           attributes:
             ends_at:
               before_start: "başlangıçtan sonra olmalı"
-            capacity:
-              below_participants: "%{count} katılımcıdan az olamaz"
-            status:
-              full: "kontenjan doluyken açık olamaz"
         participation:
           attributes:
             base:
               own_listing: "Kendi ilanına katılamazsın."
               already_joined: "Bu ilana zaten katıldın."
-              full: "Bu ilanın kontenjanı doldu."
               closed: "Bu ilana artık katılınamıyor."
 
   errors:
