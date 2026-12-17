@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_162000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -85,6 +85,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_160000) do
     t.check_constraint "char_length(name::text) <= 50", name: "users_name_length"
     t.check_constraint "department::text = ANY (ARRAY['ctis'::character varying::text, 'thm'::character varying::text, 'arch'::character varying::text, 'comd'::character varying::text, 'fa'::character varying::text, 'gra'::character varying::text, 'iaed'::character varying::text, 'laud'::character varying::text, 'man'::character varying::text, 'econ'::character varying::text, 'hist'::character varying::text, 'ir'::character varying::text, 'pols'::character varying::text, 'psyc'::character varying::text, 'edu'::character varying::text, 'cs'::character varying::text, 'eee'::character varying::text, 'ie'::character varying::text, 'me'::character varying::text, 'amer'::character varying::text, 'hart'::character varying::text, 'trin'::character varying::text, 'elit'::character varying::text, 'phil'::character varying::text, 'edeb'::character varying::text, 'law'::character varying::text, 'mus'::character varying::text, 'thea'::character varying::text, 'chem'::character varying::text, 'math'::character varying::text, 'mbg'::character varying::text, 'phys'::character varying::text])", name: "users_department_listed"
     t.check_constraint "email::text = lower(email::text) AND email::text ~ '^[^@[:space:]]+@[^@[:space:]]+$'::text", name: "users_email_format"
+    t.check_constraint "email::text ~ '@([a-z0-9-]+\\.)?bilkent\\.edu\\.tr$'::text", name: "users_email_bilkent"
   end
 
   add_foreign_key "listings", "users", on_delete: :cascade

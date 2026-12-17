@@ -10,6 +10,14 @@ RSpec.describe User, type: :model do
   end
 
   describe "email" do
+    it "accepts only Bilkent addresses" do
+      expect(build_user(email: "ayse@ug.bilkent.edu.tr")).to be_valid
+      expect(build_user(email: "hoca@bilkent.edu.tr")).to be_valid
+      expect(build_user(email: "ayse@gmail.com").tap(&:valid?).errors[:email]).to include(a_string_including("Bilkent adresi olmalı"))
+      expect(build_user(email: "ayse@bilkent.edu.tr.evil.com")).not_to be_valid
+      expect(build_user(email: "ayse@notbilkent.edu.tr")).not_to be_valid
+    end
+
     it "is required and must be well-formed" do
       expect(build_user(email: "")).not_to be_valid
       expect(build_user(email: "not-an-email")).not_to be_valid

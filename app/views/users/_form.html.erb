@@ -6,7 +6,9 @@
 
   <div class="field">
     <%= form.label :email %>
-    <%= form.email_field :email, required: true, autocomplete: "username email" %>
+    <%= form.email_field :email, required: true, autocomplete: "username email", placeholder: "ad.soyad@ug.bilkent.edu.tr",
+          pattern: "[^@\\s]+@([A-Za-z0-9\\-]+\\.)?bilkent\\.edu\\.tr", title: "Bilkent mail adresin" %>
+    <small>Sadece Bilkent mail adresiyle kayıt olunabilir.</small>
   </div>
 
   <div class="field-row" data-controller="password-match">

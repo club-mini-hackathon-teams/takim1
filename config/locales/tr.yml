@@ -70,6 +70,10 @@ tr:
         late_join_allowed: "Geç katılım"
     errors:
       models:
+        user:
+          attributes:
+            email:
+              not_bilkent: "Bilkent adresi olmalı (@bilkent.edu.tr veya @ug.bilkent.edu.tr)"
         listing:
           attributes:
             ends_at:

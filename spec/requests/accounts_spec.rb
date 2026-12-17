@@ -20,6 +20,11 @@ RSpec.describe "Accounts", type: :request do
     expect(response.body).to include("Email geçersiz")
   end
 
+  it "refuses non-Bilkent email addresses at signup" do
+    expect { post signup_path, params: { user: valid_signup.merge(email: "ayse@gmail.com") } }.not_to change(User, :count)
+    expect(response.body).to include("Bilkent adresi olmalı")
+  end
+
   it "does not let a student verify or rate themselves through the signup form" do
     post signup_path, params: { user: valid_signup.merge(activated: true, average_rating: 5) }
 
