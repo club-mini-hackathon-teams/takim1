@@ -1,0 +1,18 @@
+body{width:300px;margin:0;padding:14px;background:#f6f1e6;color:#1f1a14;font:14px Inter,system-ui,-apple-system,sans-serif}
+h1{font-size:18px;margin:0}
+.sub{margin:2px 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+label{display:block;font-weight:600;font-size:12px;margin-bottom:10px}
+small{font-weight:400}
+input[type=url],input[type=password]{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:7px 8px;border:2px solid #1f1a14;background:#fffdf7;color:#1f1a14;font:inherit;border-radius:4px}
+.check{display:flex;gap:8px;align-items:center;font-size:13px}
+button{background:#d9a62e;color:#1f1a14;border:2px solid #1f1a14;box-shadow:2px 2px 0 #1f1a14;padding:7px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;border-radius:4px}
+button:active{transform:translate(2px,2px);box-shadow:none}
+button.secondary{background:#fffdf7}
+hr{border:0;border-top:2px dashed #1f1a14;margin:14px 0}
+.status{min-height:1em;margin:8px 0 0;font-size:13px}
+.status.ok{color:#2f6b2f}.status.err{color:#b3412c}.status.warn{color:#8a5a00}
+.note{font-size:11px;opacity:.75}
+.status{white-space:pre-line}
+details{margin-top:14px;font-size:12px}summary{cursor:pointer}
+details input{margin-top:6px}
+.status a{color:inherit;font-weight:600}

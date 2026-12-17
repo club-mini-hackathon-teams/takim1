@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Bilkent Activities – GE 250 Admin",
+  "short_name": "GE 250 Admin",
+  "version": "0.1.0",
+  "description": "SRS GE 250 etkinliklerini okuyup Bilkent Activities sitesine aktarır (yalnızca yöneticiler).",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://stars.bilkent.edu.tr/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "http://stars.bilkent.edu.tr/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "GE 250 Admin",
+    "default_icon": "icon.png"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://stars.bilkent.edu.tr/srs/*",
+        "https://stars.bilkent.edu.tr/ge250/*",
+        "http://stars.bilkent.edu.tr/ge250/*"
+      ],
+      "js": [
+        "srs-selectors.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}
