@@ -37,6 +37,16 @@
     cell: ":scope > td, :scope > th",
     // Optional explicit cell selectors inside a row (null = heuristic). E.g. "td:nth-child(2)".
     titleCell: null,
+    // Header texts that name the title / location columns (used when titleCell etc. are not set)
+    titleHeader: /^(activity|activities|event|etkinlik|aktivite|title|başlık|name|ad[ıi]?)$/i,
+    locationHeader: /^(place|location|venue|room|yer|mekan|mekân|konum|salon)$/i,
+    durationHeader: /^(activity )?duration$|^(etkinlik )?süre(si)?$/i,
+    // Real SRS GE 250 page (stars.bilkent.edu.tr/ge250/srs): each table starts with an <h3> title.
+    // Rows under "Registered Activities" are the student's registrations; "Past Activities" are skipped.
+    registeredSection: /registered activities|kayıtlı etkinlikler/i,
+    skipSection: /past activities|previous|geçmiş/i,
+    // Inside a cell, text that is not part of the value (e.g. "Language: English" under the title)
+    cellNoise: ".note",
     dateCell: null,
     timeCell: null,
     locationCell: null,
@@ -159,8 +169,11 @@
     if (!times.length) return null;
 
     const used = new Set([dateIdx, timeIdx]);
-    let locIdx = -1;
-    for (let i = 0; i < cells.length; i++) {
+    // Columns named by the table header (Activity / Place …) beat guessing
+    const columns = data.columns || {};
+    const validCol = (i) => Number.isInteger(i) && i >= 0 && i < cells.length && !used.has(i) && cells[i];
+    let locIdx = validCol(columns.location) ? columns.location : -1;
+    for (let i = 0; locIdx < 0 && i < cells.length; i++) {
       if (used.has(i) || buttonTexts.has(cells[i])) continue;
       if (cells[i].length <= 60 && SELECTORS.locationPattern.test(cells[i])) { locIdx = i; break; }
     }
@@ -171,15 +184,15 @@
       SELECTORS.cancelButtonText.test(c) && c.length < 20 ||
       SELECTORS.registeredCellText.test(c);
 
-    let titleIdx = -1;
-    for (let i = 0; i < cells.length; i++) {
+    let titleIdx = validCol(columns.title) && columns.title !== locIdx && !isJunk(cells[columns.title]) ? columns.title : -1;
+    for (let i = 0; titleIdx !== columns.title && i < cells.length; i++) {
       if (used.has(i) || i === locIdx || isJunk(cells[i])) continue;
       if (titleIdx < 0 || cells[i].length > cells[titleIdx].length) titleIdx = i;
     }
     if (titleIdx < 0) return null;
     used.add(titleIdx);
 
-    if (locIdx < 0) {
+    if (locIdx < 0 && !columns.hasHeader) {
       const after = timeIdx + 1;
       if (after < cells.length && !used.has(after) && !isJunk(cells[after]) && cells[after].length <= 60) locIdx = after;
     }
@@ -188,7 +201,10 @@
     const title = cells[titleIdx];
     const dateStr = cells[dateIdx];
     const starts_at = toIsoIstanbul(date, times[0]);
-    const ends_at = times[1] ? toIsoIstanbul(date, times[1]) : null;
+    let ends_at = times[1] ? toIsoIstanbul(date, times[1]) : null;
+    const minutes = validCol(columns.duration) && /(\d+)\s*(min|dk|dakika)/i.exec(cells[columns.duration]);
+    if (!ends_at && minutes) ends_at = new Date(new Date(starts_at).getTime() + Number(minutes[1]) * 60000).toISOString();
+    if (validCol(columns.duration)) used.add(columns.duration);
 
     let srs_id = null;
     for (const s of data.idSources || []) { srs_id = extractIdFromString(s); if (srs_id) break; }
@@ -199,8 +215,10 @@
     const hasRegister = buttons.some((b) => SELECTORS.registerButtonText.test(clean(b.text)) && !SELECTORS.cancelButtonText.test(clean(b.text)));
     const registered = !!data.inMyRegistrations || hasCancel || cells.some((c) => SELECTORS.registeredCellText.test(c));
 
+    const names = data.headerNames || [];
     const description = cells
-      .filter((c, i) => !used.has(i) && !isJunk(c) && c.length > 3)
+      .map((c, i) => (!used.has(i) && !isJunk(c) && c !== "-" && c !== "N/A" ? (names[i] ? names[i] + ": " + c : c) : null))
+      .filter((c) => c && c.length > 3)
       .join(" · ") || null;
 
     return {
@@ -211,6 +229,7 @@
       starts_at,
       ends_at,
       category: SELECTORS.defaultCategory,
+      section: data.section || "",
       registered,
       canRegister: hasRegister,
     };
@@ -234,7 +253,7 @@
 
   /** DOM row → plain data for parseRowData */
   function rowToData(row) {
-    let cells = Array.from(row.querySelectorAll(SELECTORS.cell)).map(textOf);
+    let cells = Array.from(row.querySelectorAll(SELECTORS.cell)).map(cellText);
     // explicit cell selectors override heuristics: put them first in a known order
     const pick = (sel) => (sel ? textOf(row.querySelector(sel)) : null);
     if (SELECTORS.titleCell || SELECTORS.dateCell) {
@@ -252,7 +271,44 @@
       collectAttrs(el, idSources);
     }
     const inMy = !!(SELECTORS.myRegistrationsContainer && row.closest && row.closest(SELECTORS.myRegistrationsContainer));
-    return { cells, idSources, buttons, inMyRegistrations: inMy };
+    const columns = SELECTORS.titleCell || SELECTORS.dateCell ? {} : headerColumns(row);
+    const section = tableSection(row);
+    return {
+      cells, idSources, buttons, columns, section, headerNames: columns.names,
+      inMyRegistrations: inMy || SELECTORS.registeredSection.test(section),
+    };
+  }
+
+  function cellText(el) {
+    if (!SELECTORS.cellNoise || !el.querySelector || !el.querySelector(SELECTORS.cellNoise)) return textOf(el);
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll(SELECTORS.cellNoise).forEach((n) => n.remove());
+    return clean(copy.textContent);
+  }
+
+  /** The <h3> (or caption) that titles the row's table, e.g. "Registered Activities" */
+  function tableSection(row) {
+    const table = row.closest && row.closest("table");
+    if (!table) return "";
+    const head = table.querySelector("caption, h1, h2, h3, h4");
+    return head ? textOf(head) : "";
+  }
+
+  /** Column indexes from the table's header row: { title, location, duration, names, hasHeader } */
+  function headerColumns(row) {
+    const table = row.closest && row.closest("table");
+    const header = table && Array.from(table.querySelectorAll("tr")).find((tr) => tr.querySelector("th"));
+    if (!header || header === row) return {};
+    const names = Array.from(header.querySelectorAll("th, td")).map(textOf);
+    const find = (re) => names.findIndex((n) => re.test(n));
+    const out = { names, hasHeader: true };
+    const duration = find(SELECTORS.durationHeader);
+    if (duration >= 0) out.duration = duration;
+    const title = find(SELECTORS.titleHeader);
+    const location = find(SELECTORS.locationHeader);
+    if (title >= 0) out.title = title;
+    if (location >= 0) out.location = location;
+    return out;
   }
 
   function parseEventRow(row) {
@@ -262,7 +318,8 @@
   /** All events on a document (deduped by srs_id; registered wins). */
   function findEventRows(doc) {
     doc = doc || document;
-    const rows = Array.from(doc.querySelectorAll(SELECTORS.eventRow)).filter((r) => !r.querySelector("tr, table"));
+    const rows = Array.from(doc.querySelectorAll(SELECTORS.eventRow))
+      .filter((r) => !r.querySelector("tr, table") && !SELECTORS.skipSection.test(tableSection(r)));
     const byId = new Map();
     for (const row of rows) {
       const ev = parseEventRow(row);
