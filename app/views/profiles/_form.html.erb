@@ -1,0 +1,6 @@
+<%= form_with model: user, url: profile_path, method: :patch, id: "main_form", class: "form" do |form| %>
+  <%= render "shared/form_errors", record: user %>
+  <%= render "shared/counted_field", form: form, attribute: :name, max: User::NAME_MAX_LENGTH, field_options: { required: true, autocomplete: "name" } %>
+  <%= render "users/profile_fields", form: form %>
+  <%= form.submit "Kaydet", class: "button button--primary", data: { turbo_submits_with: "Kaydediliyor…" } %>
+<% end %>

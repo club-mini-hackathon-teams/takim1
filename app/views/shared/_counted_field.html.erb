@@ -1,0 +1,6 @@
+<div class="field" data-controller="char-counter">
+  <%= form.label attribute %>
+  <% options = { maxlength: max, data: { char_counter_target: "input", action: "input->char-counter#update" } }.merge(local_assigns.fetch(:field_options, {})) %>
+  <%= local_assigns[:textarea] ? form.text_area(attribute, rows: 4, **options) : form.text_field(attribute, **options) %>
+  <small class="char-count" data-char-counter-target="output" aria-live="polite"></small>
+</div>

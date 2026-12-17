@@ -1,0 +1,38 @@
+<% error = local_assigns[:error] %>
+<section id="participation_box" class="participation" aria-label="Katılım">
+  <div class="participation__head">
+    <p class="participation__count"><strong><%= listing.participations_count %> / <%= listing.capacity %></strong> kişi katılıyor</p>
+
+    <% if !logged_in? %>
+      <% if listing.joinable? %>
+        <%= link_to "Katılmak için giriş yap", login_path, class: "button button--primary" %>
+      <% end %>
+    <% elsif listing.participants.exists?(current_user.id) %>
+      <% if listing.leavable? %>
+        <%= button_to "Ayrıl", listing_participation_path(listing), method: :delete, class: "button",
+              data: { turbo_submits_with: "Ayrılıyor…" } %>
+      <% end %>
+    <% elsif current_user != listing.user && listing.joinable? %>
+      <%= button_to "Katıl", listing_participation_path(listing), class: "button button--primary",
+            data: { turbo_submits_with: "Katılıyor…" } %>
+    <% end %>
+  </div>
+
+  <div class="seats" aria-hidden="true">
+    <% listing.capacity.times do |seat| %>
+      <i class="<%= "seat--taken" if seat < listing.participations_count %>"></i>
+    <% end %>
+  </div>
+
+  <% if error %>
+    <p class="participation__error" role="alert"><%= error %></p>
+  <% end %>
+
+  <% if listing.participations_count.positive? %>
+    <ul class="participants">
+      <% listing.participations.includes(:user).order(:created_at).each do |participation| %>
+        <li><%= link_to participation.user.name, participation.user %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

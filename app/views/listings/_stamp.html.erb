@@ -1,0 +1,2 @@
+<% stamp = listing_stamp(listing) || { label: status_label("open"), style: "open" } %>
+<span id="listing_stamp" class="stamp stamp--<%= stamp[:style] %>"><%= stamp[:label] %></span>

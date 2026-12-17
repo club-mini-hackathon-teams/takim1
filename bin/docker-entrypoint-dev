@@ -1,0 +1,12 @@
+#!/bin/bash -e
+
+# Remove a stale server.pid left behind by a container that was not stopped cleanly
+rm -f tmp/pids/server.pid
+
+# Install gems added to the Gemfile since the image/volume was built
+bundle check > /dev/null || bundle install
+
+# Create the databases and run pending migrations
+./bin/rails db:prepare
+
+exec "${@}"

@@ -1,0 +1,7 @@
+<% content_for :title, "İlanı düzenle" %>
+
+<div class="narrow">
+  <h1>İlanı düzenle</h1>
+  <%= render "form", listing: @listing %>
+  <p class="back-link"><%= link_to "← İlana dön", @listing %></p>
+</div>
