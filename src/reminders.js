@@ -20,7 +20,7 @@ export function defaultSend({ user, event }) {
   const time = new Date(event.starts_at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
   console.log(
     `📧 Hatırlatma → ${user.email}: "${event.title}" ${time}${event.location ? ` — ${event.location}` : ""}\n` +
-    `   Merhaba ${user.name}, kayıtlı olduğun GE 250 etkinliği yaklaşık 1 saat sonra başlıyor.`
+    `   Merhaba ${user.name}, kayıtlı olduğun etkinlik yaklaşık 1 saat sonra başlıyor.`
   );
 }
 
