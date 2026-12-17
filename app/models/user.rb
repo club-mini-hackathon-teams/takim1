@@ -20,6 +20,7 @@ class User < ApplicationRecord
   ABOUT_MAX_LENGTH = 500
 
   has_secure_password
+  has_secure_token :api_token
 
   has_many :listings, dependent: :destroy
   has_many :user_sessions, dependent: :destroy

@@ -1,0 +1,7 @@
+<p>Merhaba <%= @participation.user.name %>,</p>
+<p>SRS'te kaydolduğun GE 250 etkinliği yaklaşıyor:</p>
+<p><strong><%= @listing.title %></strong><br>
+  Zaman: <%= listing_time_range(@listing) %><br>
+  Konum: <%= @listing.location.presence || "Belirtilmedi" %></p>
+<p><%= link_to "Etkinliğe göz at", listing_url(@listing) %></p>
+<p>Bilkent Activities</p>

@@ -49,6 +49,30 @@ class Listing < ApplicationRecord
   validates :late_join_allowed, inclusion: { in: [ true, false ] }
   validate :ends_after_starts
 
+  # Creates or updates the listing for one GE 250 event read from SRS. Returns it, saved or with errors.
+  def self.import_from_srs(owner, attributes)
+    listing = find_or_initialize_by(srs_id: attributes[:srs_id].to_s.strip.presence)
+    starts_at = Time.zone.parse(attributes[:starts_at].to_s)
+    ends_at = Time.zone.parse(attributes[:ends_at].to_s) if attributes[:ends_at].present?
+
+    listing.user ||= owner
+    listing.category ||= "other"
+    listing.assign_attributes(
+      title: attributes[:title].to_s.squish.truncate(TITLE_MAX_LENGTH),
+      description: attributes[:description].to_s.strip.presence&.truncate(DESCRIPTION_MAX_LENGTH) || "GE 250 etkinliği (SRS'ten aktarıldı).",
+      location: attributes[:location].to_s.squish.truncate(LOCATION_MAX_LENGTH).presence,
+      starts_at:,
+      ends_at: ends_at || starts_at&.+(2.hours),
+      late_join_allowed: true
+    )
+    listing.save
+    listing
+  end
+
+  def ge250?
+    srs_id.present?
+  end
+
   def group
     return "inactive" if cancelled? || completed? || ends_at <= Time.current
 

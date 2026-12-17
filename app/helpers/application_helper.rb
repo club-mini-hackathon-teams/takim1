@@ -12,6 +12,7 @@ module ApplicationHelper
     case listing.group
     when "happening" then { label: t("listing.groups.happening"), style: "happening" }
     when "inactive" then { label: status_label(listing.cancelled? ? "cancelled" : "completed"), style: "inactive" }
+    else { label: "GE 250", style: "open" } if listing.ge250?
     end
   end
 

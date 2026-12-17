@@ -39,6 +39,9 @@ INTERESTS = [ "basket", "masa oyunları", "kodlama", "fotoğrafçılık", "doğa
 emails = (1..USER_COUNT).map { |number| format("ogrenci%02d@ug.bilkent.edu.tr", number) }
 User.where(email: emails).destroy_all
 
+admin = User.find_or_initialize_by(email: "admin@bilkent.edu.tr")
+admin.update!(name: "GE 250 Admin", password: PASSWORD, department: "cs", activated: true, admin: true)
+
 users = emails.map do |email|
   User.create!(
     name: Faker::Name.name.first(User::NAME_MAX_LENGTH),
@@ -83,4 +86,4 @@ seed_listing(users.first, "sports", LISTING_IDEAS["sports"].first, 10.days.ago.c
 seed_listing(users.second, "games", LISTING_IDEAS["games"].first, 3.days.ago.change(hour: 20), :completed)
 seed_listing(users.first, "social", LISTING_IDEAS["social"].first, 5.days.from_now.change(hour: 16), :cancelled)
 
-puts "Seed tamam: #{User.count} kullanıcı, #{Listing.count} ilan. Giriş: #{emails.first} / #{PASSWORD}"
+puts "Seed tamam: #{User.count} kullanıcı, #{Listing.count} ilan. Giriş: #{emails.first} / #{PASSWORD}, admin: #{admin.email}"

@@ -9,6 +9,11 @@
     <% end %>
     <% if current_user == @user %>
       <%= link_to "Profili düzenle", edit_profile_path, class: "button button--primary" %>
+      <div class="extension-token">
+        <p class="field__label">Eklenti anahtarın<%= " (admin)" if @user.admin? %></p>
+        <code><%= @user.api_token || @user.tap(&:regenerate_api_token).api_token %></code>
+        <small class="muted">Bilkent Activities eklentisine yapıştır; SRS'teki GE 250 kayıtların buraya gelir. Kimseyle paylaşma.</small>
+      </div>
     <% end %>
   </div>
   <% if @user.average_rating.positive? %>
