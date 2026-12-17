@@ -1,0 +1,31 @@
+<%- include("partials/header") %>
+
+<div class="auth">
+  <div class="auth__intro">
+    <p class="hero__greeting reveal">Tekrar görüştük!</p>
+    <h1 class="reveal" style="--i: 1">Panon seni bekliyor</h1>
+    <p class="auth__lead reveal" style="--i: 2">Giriş yap, katıldığın etkinlikleri ve hatırlatmalarını kaçırma.</p>
+    <p class="auth__switch reveal" style="--i: 3">Hesabın yok mu? <a href="/signup">Hesap aç</a></p>
+  </div>
+
+  <form action="/login" method="post" id="main_form" class="form form--flyer">
+    <% if (error) { %>
+      <p class="form-errors" role="alert"><%= error %></p>
+    <% } %>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" name="email" id="email" required autocomplete="username email" value="<%= email %>" placeholder="ad@ug.bilkent.edu.tr">
+    </div>
+
+    <div class="field">
+      <label for="password">Şifre</label>
+      <input type="password" name="password" id="password" required autocomplete="current-password" maxlength="72">
+    </div>
+
+    <button type="submit" class="button button--primary">Giriş yap</button>
+    <span class="flyer__strips form__strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </form>
+</div>
+
+<%- include("partials/footer") %>

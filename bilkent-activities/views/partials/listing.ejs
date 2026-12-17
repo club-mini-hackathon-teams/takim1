@@ -1,0 +1,27 @@
+<% const st = stamp(event); %>
+<article class="listing-card<%= typeof pinnedToMe !== "undefined" && pinnedToMe ? " listing-card--mine" : "" %>"<% if (typeof draggable !== "undefined" && draggable) { %> draggable="true" data-event-id="<%= event.id %>" data-kind="board" title="Panona sürükle → katıl"<% } %>>
+  <div class="date-tab" aria-hidden="true">
+    <span class="date-tab__day"><%= dateDay(event.starts_at) %></span>
+    <span class="date-tab__month"><%= dateMonth(event.starts_at) %></span>
+  </div>
+
+  <div class="listing-card__body">
+    <p class="listing-card__category"><%= categoryLabel(event.category) %><% if (typeof pinnedToMe !== "undefined" && pinnedToMe) { %> <span class="listing-card__pin">📌 Panomda</span><% } %></p>
+    <h3 class="listing-card__title">
+      <a href="/events/<%= event.id %>" data-turbo-frame="_top"><span class="drawn-title"><%= event.title %></span></a>
+    </h3>
+    <p class="listing-card__description"><%= truncate(event.description, 110) %></p>
+
+    <p class="listing-card__facts">
+      <%= timeRange(event) %><br>
+      <% if (!isHappening(event)) { %>
+        <span class="countdown"><%= daysLeft(event) %></span><br>
+      <% } %>
+      <%= [event.location, `${event.participants_count} kişi katılıyor`].filter(Boolean).join(" · ") %>
+    </p>
+  </div>
+
+  <% if (st) { %>
+    <span class="stamp stamp--<%= st.style %>"><%= st.label %></span>
+  <% } %>
+</article>

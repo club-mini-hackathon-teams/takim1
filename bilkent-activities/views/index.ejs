@@ -1,0 +1,132 @@
+<%- include("partials/header") %>
+
+<section class="hero">
+  <div class="hero__text">
+    <p class="hero__greeting reveal">Hoş geldin!</p>
+    <h1 class="reveal" style="--i: 1">Kampüste bugün <em class="marker" data-controller="highlighter">ne var?</em></h1>
+    <p class="hero__lead reveal" style="--i: 2">SRS'teki GE 250 etkinlikleri ve kampüs etkinlikleri tek panoda. Kaydolduğun etkinlik için hatırlatma gelir, hiçbirini kaçırmazsın.</p>
+
+    <div class="hero__actions reveal" style="--i: 3">
+      <a href="#etkinlikler" class="button button--primary">Etkinliklere göz at ↓</a>
+      <% if (!currentUser) { %><a href="/signup">ya da hesap aç</a><% } %>
+    </div>
+  </div>
+
+  <%- include("partials/cork", { pinned }) %>
+</section>
+
+<section class="steps" aria-label="Nasıl çalışıyor">
+  <ol>
+    <li class="reveal" style="--i: 4"><span class="steps__number">1</span><strong>Admin SRS'ten aktarır</strong> GE 250 etkinlik listesi eklentiyle panoya gelir.</li>
+    <li class="reveal" style="--i: 5"><span class="steps__number">2</span><strong>Sen SRS'te kaydolursun</strong> Asıl kayıt her zamanki gibi SRS'te yapılır.</li>
+    <li class="reveal" style="--i: 6"><span class="steps__number">3</span><strong>Eklenti kaydını doğrular</strong> Kaydın görülünce hatırlatma otomatik kurulur.</li>
+  </ol>
+</section>
+
+<section id="etkinlikler" class="board board--wide"
+         data-controller="listing-board my-board"
+         data-action="turbo:before-frame-render->listing-board#render dragstart->my-board#start dragend->my-board#end">
+
+  <%# "Panom": a wide cork strip that stays at the top while scrolling, so any card can be dropped on it %>
+  <aside class="my-board" aria-label="Panom">
+    <div class="my-board__cork" data-my-board-target="board"
+         data-action="dragover->my-board#overBoard dragleave->my-board#leaveBoard drop->my-board#dropOnBoard">
+      <h2 class="my-board__label">Panom<small><%= currentUser ? "bu hafta" : "" %></small></h2>
+
+      <div class="my-board__notes">
+        <% if (!currentUser) { %>
+          <div class="my-note my-note--hint"><strong>Kendi panon olsun</strong><span><a href="/login">Giriş yap</a>, katıldığın etkinlikler burada iğnelensin.</span></div>
+        <% } else if (!myWeek.length) { %>
+          <div class="my-note my-note--hint"><strong>Bu hafta panon boş</strong><span>Aşağıdan bir etkinliği buraya sürükle, katılmış ol.</span></div>
+        <% } %>
+        <% myWeek.forEach((e, i) => { %>
+          <a href="/events/<%= e.id %>" class="my-note flyer--<%= e.category %>" draggable="true" data-event-id="<%= e.id %>" data-kind="mine" style="--tilt: <%= [-3, 2, -1, 3, -2][i % 5] %>deg">
+            <span class="my-note__day"><%= dateDay(e.starts_at) %> <%= dateMonth(e.starts_at) %> · <%= daysLeft(e) %></span>
+            <span class="my-note__title"><%= e.title %></span>
+            <span class="my-note__time"><%= timeRange(e) %></span>
+            <% if (e.source === "srs") { %><span class="my-note__badge">SRS</span><% } %>
+          </a>
+        <% }) %>
+      </div>
+
+      <div class="my-board__stats">
+        <% if (currentUser) { %>
+          <div class="sticky-note"><span class="sticky-note__big"><%= myStats.week %></span><span>bu hafta</span></div>
+          <div class="sticky-note sticky-note--green"><span class="sticky-note__big"><%= myStats.srs %></span><span>SRS kaydı</span></div>
+          <div class="sticky-note sticky-note--blue sticky-note--wide">
+            <span class="sticky-note__label">Sıradaki hatırlatma</span>
+            <% if (myStats.next) { %><a href="/events/<%= myStats.next.id %>"><%= myStats.next.title %></a><span class="muted"><%= formatDateTime(myStats.next.remind_at) %></span>
+            <% } else { %><span class="muted">Henüz yok</span><% } %>
+          </div>
+        <% } else { %>
+          <div class="sticky-note sticky-note--wide"><span class="sticky-note__label">GE 250</span><span>SRS'te kaydol, gerisini biz hatırlatalım.</span><a href="/signup">Hesap aç →</a></div>
+        <% } %>
+      </div>
+
+      <p class="my-board__drop-hint" aria-hidden="true">Buraya bırak → katıl</p>
+    </div>
+    <% if (currentUser) { %><p class="my-board__tip muted">Kartı yukarıdaki panona sürükle → katıl · Panondaki notu sağa ya da sola sürükle → hatırlatmayı sil</p><% } %>
+  </aside>
+
+  <h2 class="section-title">Panodaki etkinlikler</h2>
+
+  <nav class="tabs" aria-label="Etkinlikler">
+    <% Object.entries(groups).forEach(([key, label]) => { %>
+      <a href="<%= boardUrl({ when: key === "current" ? null : key }) %>" class="tab<%= group === key ? " tab--active" : "" %>"<% if (group === key) { %> aria-current="true"<% } %>
+         data-listing-board-target="tab" data-when="<%= key %>" data-turbo-frame="listings" data-action="click->listing-board#select">
+        <%= label %>
+        <span class="tab__count" data-listing-board-target="count" data-when="<%= key %>"><%= counts[key] %></span>
+      </a>
+    <% }) %>
+  </nav>
+
+  <%# Only the events live in the frame, so the tabs and "Panom" above are never redrawn. %>
+  <turbo-frame id="listings" data-turbo-action="advance" data-counts="<%= JSON.stringify(counts) %>">
+  <% if (events.length) { %>
+    <div class="event-cork<%= group === "past" ? " event-cork--past" : "" %>">
+      <% events.forEach((event, i) => { const mine = myIds.has(event.id); const canDrag = currentUser && group === "current" && !mine; const st = stamp(event); %>
+        <a href="/events/<%= event.id %>" data-turbo-frame="_top"
+           class="board-note flyer--<%= event.category %><%= mine ? " board-note--mine" : "" %>"
+           style="--tilt: <%= [-2.5, 1.5, -1, 2.5, -1.5, 1, -2, 2][i % 8] %>deg; --i: <%= i %>"
+           draggable="<%= canDrag ? "true" : "false" %>"<% if (canDrag) { %> data-event-id="<%= event.id %>" data-kind="board" title="Yukarıdaki panona sürükle → katıl"<% } %>>
+          <span class="board-note__top">
+            <span class="board-note__date"><%= dateDay(event.starts_at) %> <%= dateMonth(event.starts_at) %></span>
+            <% if (st) { %><span class="stamp stamp--<%= st.style %>"><%= st.label %></span><% } %>
+          </span>
+          <span class="board-note__category"><%= categoryLabel(event.category) %><% if (mine) { %> · 📌 Panomda<% } %></span>
+          <span class="board-note__title"><%= event.title %></span>
+          <span class="board-note__desc"><%= truncate(event.description, 80) %></span>
+          <span class="board-note__facts"><%= timeRange(event) %><% if (event.location) { %><br><%= event.location %><% } %></span>
+          <span class="board-note__bottom">
+            <% if (group === "current" && !isHappening(event)) { %><span class="board-note__countdown"><%= daysLeft(event) %></span><% } else { %><span></span><% } %>
+            <span class="board-note__count"><%= event.participants_count %> kişi</span>
+          </span>
+          <% if (canDrag) { %><span class="board-note__grip" aria-hidden="true">⠿ sürükle</span><% } %>
+        </a>
+      <% }) %>
+    </div>
+    <% if (pages > 1) { %>
+      <nav class="pagination" aria-label="Sayfalar">
+        <% if (page > 1) { %><a href="<%= boardUrl({ when: group === "current" ? null : group, page: page - 1 }) %>" class="pagination__step" rel="prev">← Önceki</a><% } %>
+        <% for (let n = 1; n <= pages; n++) { %>
+          <% if (n === page) { %><span class="pagination__page pagination__page--current" aria-current="page"><%= n %></span>
+          <% } else { %><a href="<%= boardUrl({ when: group === "current" ? null : group, page: n }) %>" class="pagination__page"><%= n %></a><% } %>
+        <% } %>
+        <% if (page < pages) { %><a href="<%= boardUrl({ when: group === "current" ? null : group, page: page + 1 }) %>" class="pagination__step" rel="next">Sonraki →</a><% } %>
+      </nav>
+    <% } %>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-state__title"><%= group === "past" ? "Henüz geçmiş etkinlik yok." : "Yaklaşan etkinlik yok." %></p>
+    </div>
+  <% } %>
+  </turbo-frame>
+
+  <div class="pin-zone" data-action="dragover->my-board#overBoard dragleave->my-board#leaveBoard drop->my-board#dropOnBoard">📌 Panoma bırak → katıl</div>
+
+  <%# Drop a note from "Panom" on either side to remove it %>
+  <div class="cancel-zone cancel-zone--left" data-my-board-target="cancel" data-action="dragover->my-board#overCancel dragleave->my-board#leaveCancel drop->my-board#dropOnCancel">✕ İptal</div>
+  <div class="cancel-zone cancel-zone--right" data-my-board-target="cancel" data-action="dragover->my-board#overCancel dragleave->my-board#leaveCancel drop->my-board#dropOnCancel">İptal ✕</div>
+</section>
+
+<%- include("partials/footer") %>

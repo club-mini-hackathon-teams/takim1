@@ -1,0 +1,58 @@
+<%- include("partials/header") %>
+
+<section class="profile">
+  <div>
+    <h1><%= user.name %></h1>
+    <p class="profile__department"><%= departmentLabel(user.department) %></p>
+    <div class="extension-token">
+      <p class="field__label">Chrome eklentisi<%= user.is_admin ? " (admin)" : "" %></p>
+      <small class="muted">Bu tarayıcıda giriş yapmış olman yeterli: eklenti SRS'teki GE 250 kayıtlarını bu hesaba bağlar, kaydolunca hatırlatma kurar, iptal edince siler.</small>
+    </div>
+  </div>
+</section>
+
+<section id="katildiklarin" class="dashboard-section">
+  <div class="section-heading">
+    <h2 class="section-title">Katıldıkların</h2>
+    <a href="/#etkinlikler">Panoya göz at</a>
+  </div>
+  <% if (joined.length) { %>
+    <div class="listing-grid">
+      <% joined.forEach((event) => { %><%- include("partials/listing", { event }) %><% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted">Henüz bir etkinliğe katılmadın. <a href="/#etkinlikler">Panoya göz at</a></p>
+  <% } %>
+</section>
+
+<section id="hatirlatmalar" class="dashboard-section">
+  <h2 class="section-title">Hatırlatmaların</h2>
+  <% if (reminders.length) { %>
+    <ul class="reminder-list">
+      <% reminders.forEach((r) => { %>
+        <li class="reminder">
+          <%# Cancel / restore only swap this row %>
+          <turbo-frame id="reminder_<%= r.id %>" class="reminder__frame">
+          <a href="/events/<%= r.event_id %>" data-turbo-frame="_top"><%= r.title %></a>
+          <span class="muted"><%= formatDateTime(r.remind_at) %><%= r.source === "srs" ? " · SRS kaydı" : "" %></span>
+          <% if (r.reminded_at) { %>
+            <span class="reminder__status reminder__status--sent">Gönderildi</span>
+          <% } else if (r.reminder_off) { %>
+            <span class="reminder__status">İptal edildi</span>
+            <form action="/reminders/<%= r.id %>/restore" method="post" class="button_to"><button type="submit" class="link-button">Tekrar kur</button></form>
+          <% } else { %>
+            <span class="reminder__status">Bekliyor</span>
+            <form action="/reminders/<%= r.id %>/cancel" method="post" class="button_to"><button type="submit" class="link-button link-button--danger">İptal et</button></form>
+            <form action="/reminders/<%= r.id %>/send" method="post" class="button_to"><button type="submit" class="link-button">Şimdi gönder</button></form>
+          <% } %>
+          <% if (frameRequest && (flash.notice || flash.alert)) { %><p class="flash flash--<%= flash.alert ? "alert" : "notice" %> flash--inline" role="status"><%= flash.alert || flash.notice %></p><% } %>
+          </turbo-frame>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p class="muted">Henüz hatırlatman yok.</p>
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>
