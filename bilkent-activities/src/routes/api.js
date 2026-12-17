@@ -95,7 +95,7 @@ export default function apiRoutes(db) {
     res.json({ name, email, is_admin: Boolean(is_admin) });
   });
 
-  router.post("/srs_events", requireAdmin, (req, res) => {
+  router.post("/srs_events", (req, res) => {
     const rows = Array.isArray(req.body?.events) ? req.body.events : null;
     if (!rows) return res.status(400).json({ error: "events eksik" });
 

@@ -26,7 +26,6 @@ async function run() {
     if (me && me.code === "login") return setStatus($("status"), "Sitede giriş yapmamışsın.", "err", { href: base + "/login", text: "Giriş yap" });
     return setStatus($("status"), (me && me.error) || "Siteye ulaşılamadı.", "err");
   }
-  if (!me.data.is_admin) return setStatus($("status"), me.data.name + " yönetici değil; aktarım sadece yöneticiler içindir.", "err");
   setStatus($("status"), "Giriş: " + me.data.name, "ok");
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
