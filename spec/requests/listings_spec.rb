@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Listings", type: :request do
   let(:owner) { create_user(name: "Ayşe Kaya", department: "cs") }
   let(:attributes) do
-    { title: "Masa oyunu", description: "Gelin.", category: "games", starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour, capacity: 5 }
+    { title: "Masa oyunu", description: "Gelin.", category: "games", starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour }
   end
 
   describe "posting" do

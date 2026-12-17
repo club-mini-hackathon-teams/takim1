@@ -34,20 +34,12 @@
     Başladıktan sonra da katılınabilsin
   </label>
 
-  <div class="field-row">
-    <%= render "shared/counted_field", form: form, attribute: :location, max: Listing::LOCATION_MAX_LENGTH, field_options: { placeholder: "Opsiyonel" } %>
-    <div class="field">
-      <%= form.label :capacity %>
-      <%= form.number_field :capacity, required: true, step: 1, max: Listing::CAPACITY_RANGE.max,
-            min: [ Listing::CAPACITY_RANGE.min, listing.participations_count ].max %>
-    </div>
-  </div>
+  <%= render "shared/counted_field", form: form, attribute: :location, max: Listing::LOCATION_MAX_LENGTH, field_options: { placeholder: "Opsiyonel" } %>
 
   <% if listing.persisted? %>
     <div class="field">
       <%= form.label :status %>
-      <%= form.select :status, Listing.statuses.keys.map { |status| [ status_label(status), status ] },
-            { disabled: (listing.full? ? "open" : nil) } %>
+      <%= form.select :status, Listing.statuses.keys.map { |status| [ status_label(status), status ] } %>
     </div>
   <% end %>
 

@@ -74,7 +74,7 @@ class ListingsController < ApplicationController
 
     # New listings always start open; status can only change when editing
     def listing_params
-      fields = %i[title description category starts_at ends_at location capacity late_join_allowed]
+      fields = %i[title description category starts_at ends_at location late_join_allowed]
       fields << :status if action_name == "update"
       params.expect(listing: fields)
     end

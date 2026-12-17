@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_172957) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -22,7 +22,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_172957) do
     t.datetime "starts_at", null: false
     t.datetime "ends_at", null: false
     t.string "location"
-    t.integer "capacity", default: 5, null: false
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -30,7 +29,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_172957) do
     t.boolean "late_join_allowed", default: false, null: false
     t.index ["id", "user_id"], name: "index_listings_on_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_listings_on_user_id"
-    t.check_constraint "capacity >= 1 AND capacity <= 30", name: "listings_capacity_range"
     t.check_constraint "category::text = ANY (ARRAY['sports'::character varying::text, 'study'::character varying::text, 'project'::character varying::text, 'social'::character varying::text, 'games'::character varying::text, 'music'::character varying::text, 'arts'::character varying::text, 'travel'::character varying::text, 'volunteering'::character varying::text, 'other'::character varying::text])", name: "listings_category_listed"
     t.check_constraint "char_length(btrim(description)) > 0", name: "listings_description_present"
     t.check_constraint "char_length(btrim(title::text)) > 0", name: "listings_title_present"
@@ -38,8 +36,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_172957) do
     t.check_constraint "char_length(location::text) <= 100", name: "listings_location_length"
     t.check_constraint "char_length(title::text) <= 50", name: "listings_title_length"
     t.check_constraint "ends_at > starts_at", name: "listings_ends_after_starts"
-    t.check_constraint "participations_count >= 0 AND participations_count <= capacity", name: "listings_seats_fit_capacity"
-    t.check_constraint "status >= 0 AND status <= 3", name: "listings_status_listed"
+    t.check_constraint "participations_count >= 0", name: "listings_participations_count_positive"
+    t.check_constraint "status = ANY (ARRAY[0, 2, 3])", name: "listings_status_listed"
   end
 
   create_table "participations", force: :cascade do |t|
