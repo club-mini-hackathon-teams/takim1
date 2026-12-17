@@ -36,14 +36,18 @@ async function run() {
 
   setStatus($("result"), page.events.length + " etkinlik aktarılıyor…");
   const res = await send({ type: "import", events: page.events });
-  $("again").hidden = false;
   if (!res || !res.ok) return setStatus($("result"), "Hata: " + ((res && res.error) || "bilinmeyen"), "err");
   const d = res.data || {};
   const errs = (d.errors || []).map((e) => e.srs_id + ": " + [].concat(e.messages || []).join(", "));
   setStatus($("result"), d.imported + " etkinlik siteye aktarıldı." + (errs.length ? "\nHatalı: " + errs.join("; ") : ""), errs.length ? "warn" : "ok");
 }
 
-$("again").addEventListener("click", () => { $("again").hidden = true; run(); });
+// "Siteye çek": import again on demand (opening the popup already imports once)
+$("again").addEventListener("click", async () => {
+  $("again").disabled = true;
+  await run();
+  $("again").disabled = false;
+});
 $("baseUrl").addEventListener("change", async (e) => {
   const v = e.target.value.trim().replace(/\/+$/, "");
   if (v && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v)) {
