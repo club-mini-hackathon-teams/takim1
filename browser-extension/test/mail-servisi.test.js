@@ -10,7 +10,7 @@ const EMAIL = "ogrenci@ug.bilkent.edu.tr";
 
 // Google servislerinin bellekte çalışan taklitleri; gerçek mail gitmez.
 function service() {
-  const s = { now: Date.UTC(2027, 0, 1), store: {}, cache: {}, mails: [] };
+  const s = { now: Date.UTC(2027, 0, 1), store: {}, cache: {}, mails: [], quota: 100 };
   class FakeDate extends Date {
     constructor(...args) { super(...(args.length ? args : [s.now])); }
     static now() { return s.now; }
@@ -27,7 +27,7 @@ function service() {
     }) },
     CacheService: { getScriptCache: () => ({ get: (k) => s.cache[k] ?? null, put: (k, v) => { s.cache[k] = v; }, remove: (k) => { delete s.cache[k]; } }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => true, releaseLock() {} }) },
-    MailApp: { sendEmail: (to, subject, body) => s.mails.push({ to, subject, body }) },
+    MailApp: { getRemainingDailyQuota: () => s.quota, sendEmail: (to, subject, body) => { s.quota--; s.mails.push({ to, subject, body }); } },
     Utilities: { getUuid: () => crypto.randomUUID(), formatDate: (d) => d.toISOString() },
     ContentService: { MimeType: {}, createTextOutput: (t) => ({ setMimeType: () => JSON.parse(t) }) },
   });
@@ -77,4 +77,18 @@ test("yanlış token, yanlış kod ve Bilkent dışı mail reddedilir", () => {
   s.post({ action: "code" });
   assert.equal(s.post({ action: "verify", code: "yanlis" }).ok, false);
   assert.equal(s.post({ action: "code", email: "a@gmail.com" }).ok, false);
+});
+
+test("kod mailleri hatırlatmaların günlük hakkını tüketemez", () => {
+  const s = service();
+  for (let i = 0; i < 200; i++) {
+    s.cache = {}; // saatlik sınır sıfırlanmış olsa bile
+    s.post({ action: "code", email: `ogrenci${i}@ug.bilkent.edu.tr` });
+  }
+  assert.equal(s.quota, 50);
+});
+
+test("geçersiz doğrulamada eklentiden yeniden giriş istenir", () => {
+  const s = service();
+  assert.equal(s.post({ action: "sync", token: "x", events: [] }).reauth, true);
 });

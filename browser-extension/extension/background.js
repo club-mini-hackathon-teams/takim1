@@ -20,6 +20,12 @@ async function sync(events) {
   const { email, token } = await chrome.storage.local.get(["email", "token"]);
   if (!token) return { ok: false, message: "Hatırlatma için eklenti simgesine tıklayıp mailini gir." };
   const result = await call({ action: "sync", email, token, events });
+  // Doğrulama geçersizse yeniden denemek işe yaramaz; popup maili tekrar sorar.
+  if (result.reauth) {
+    await chrome.storage.local.remove(["email", "token"]);
+    await chrome.alarms.clear("retry");
+    return result;
+  }
   // Başarısızsa Chrome açık olduğu sürece 10 dakikada bir yeniden dene.
   if (result.ok) await chrome.alarms.clear("retry");
   else await chrome.alarms.create("retry", { delayInMinutes: 10 });
@@ -39,10 +45,10 @@ async function handle(msg) {
   if (msg.type === "logout") {
     const { email, token } = await chrome.storage.local.get(["email", "token"]);
     const res = await call({ action: "sync", email, token, events: [] });
-    if (!res.ok) return res;
+    if (!res.ok && !res.reauth) return res;
     await chrome.storage.local.remove(["email", "token"]);
     await chrome.alarms.clear("retry");
-    return res;
+    return { ok: true };
   }
 }
 

@@ -18,6 +18,7 @@ SRS sayfası ──> extension/ (Chrome) ──> mail-servisi/ (Google Apps Scri
 | `extension/content.js` | Register tıklamasını yakalar, sayfada sonucu gösterir |
 | `extension/background.js` | Mail servisiyle konuşur, hata olursa yeniden dener |
 | `extension/popup.html`, `popup.js` | Mail girişi, doğrulama kodu, etkinlik listesi |
+| `extension/demo.html`, `demo.js` | Sahte etkinlikli deneme sayfası |
 | `extension/config.js` | Mail servisinin adresi |
 | `mail-servisi/Kod.gs` | Kod doğrulama, kayıt ve mail gönderme |
 
@@ -34,6 +35,11 @@ npm test
 ```
 
 Eklenti için Docker gerekmez.
+
+## Demo
+
+SRS'ye girmeden denemek için eklenti penceresinden **Demo sayfasını aç**'a bas. Etkinlikler uydurma, mail gerçektir. Saatler demo açıldığı ana göre üretilir.
+Mail için 5 dakika beklemek istemezsen servisi kuran kişi Apps Script'te `hatirlat` fonksiyonunu elle çalıştırabilir.
 
 ## Mail servisi (takımdan bir kişi, bir kez)
 

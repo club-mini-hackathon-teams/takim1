@@ -1,4 +1,5 @@
 const HOURS_BEFORE = 3;
+const REMINDER_RESERVE = 50; // günlük mail hakkının hatırlatmalara ayrılan kısmı
 const EMAIL_RE = /^[^@\s]+@([a-z]+\.)?bilkent\.edu\.tr$/;
 
 // Bir kez elle çalıştır: izinleri alır ve 5 dakikalık zamanlayıcıyı kurar.
@@ -35,6 +36,7 @@ function sendCode_(email) {
   const total = Number(cache.get("n_total") || 0);
   // Kimse başkasının kutusunu dolduramasın, günlük mail hakkı kodlara gitmesin.
   if (count >= 3 || total >= 20) return { ok: false, message: "Çok fazla kod istendi. Bir saat sonra tekrar dene." };
+  if (MailApp.getRemainingDailyQuota() <= REMINDER_RESERVE) return { ok: false, message: "Bugünlük yeni kayıt sınırı doldu. Yarın tekrar dene." };
   const code = String(parseInt(Utilities.getUuid().replace(/-/g, "").slice(0, 8), 16) % 1000000).padStart(6, "0");
   MailApp.sendEmail(email, "GE250 Hatırlatıcı kodun: " + code,
     "Eklentiye girmen gereken kod: " + code + "\n\nKod 15 dakika geçerli. Bunu sen istemediysen maili yok say.");
@@ -64,7 +66,7 @@ function verify_(email, code) {
 function sync_(email, token, events) {
   const props = PropertiesService.getScriptProperties();
   const stored = props.getProperties();
-  if (!token || stored["u_" + email] !== token) return { ok: false, message: "Mailini eklentiden yeniden doğrula." };
+  if (!token || stored["u_" + email] !== token) return { ok: false, reauth: true, message: "Eklenti simgesine tıklayıp mailini yeniden doğrula." };
   if (!Array.isArray(events) || events.length > 50) return { ok: false, message: "Geçersiz liste." };
   const prefix = "ev_" + email + "_";
   const keep = {};
