@@ -1,0 +1,6 @@
+{
+  "name": "ge250-hatirlatici",
+  "private": true,
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}
