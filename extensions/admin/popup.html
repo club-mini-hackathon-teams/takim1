@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="tr" data-ext="admin">
+<head>
+<meta charset="utf-8">
+<title>GE 250 Admin</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Bilkent Activities</h1>
+  <p class="sub">GE 250 Admin</p>
+  <label>Site adresi<input id="baseUrl" type="url" placeholder="http://localhost:3000"></label>
+  <label>Token <small>(sitede profil sayfanızdan kopyalayın)</small><input id="token" type="password" autocomplete="off"></label>
+  <button id="connect">Bağlan</button>
+  <p id="status" class="status"></p>
+  <hr>
+  <label class="check"><input id="autoImport" type="checkbox"> Otomatik aktar (GE 250 sayfası açılınca)</label>
+  <p class="note">SRS GE 250 sayfasında sağ altta çıkan panelden "Siteye aktar" ile etkinlikleri siteye ekleyin. Yalnızca yönetici hesapları aktarabilir.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

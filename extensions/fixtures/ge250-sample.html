@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>SRS - GE 250/251 Activities (test fixture)</title>
+<style>body{font:13px Arial}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 6px}</style>
+</head>
+<body>
+<!-- Plausible imitation of the SRS GE 250 page. NOT the real HTML. -->
+<h2>GE 250 / GE 251 Collegiate Activities</h2>
+<table id="activityTable">
+  <tr><th>#</th><th>Activity</th><th>Date</th><th>Time</th><th>Place</th><th>Quota</th><th>Action</th></tr>
+  <tr>
+    <td>1</td><td>Career Planning Seminar: Life After Bilkent</td><td>05.03.2026</td><td>13:30-15:20</td><td>B-Z01</td><td>45/60</td>
+    <td><input type="button" value="Register" onclick="if(confirm('Are you sure you want to register?')) register(1234)"></td>
+  </tr>
+  <tr>
+    <td>2</td><td>Academic Integrity Workshop</td><td>12.03.2026</td><td>10:40</td><td>EE 101</td><td>60/60</td>
+    <td><input type="button" value="Register" onclick="if(confirm('Are you sure you want to register?')) register(1235)"></td>
+  </tr>
+  <tr>
+    <td>3</td><td>Mental Health Awareness Talk</td><td>2026-03-19</td><td>17:40 - 19:30</td><td>Mithat Çoruh Amfi</td><td>120/300</td>
+    <td>Registered <input type="button" value="Cancel" onclick="if(confirm('Cancel registration?')) cancelReg(1236)"></td>
+  </tr>
+  <tr>
+    <td>4</td><td><a href="activityDetail.php?eventId=1237">Library Research Skills</a></td><td>26/03/2026</td><td>15:40</td><td>Main Library Seminar Room</td><td>10/40</td>
+    <td><button onclick="if(confirm('Cancel registration?')) cancelReg(1237)">İptal</button></td>
+  </tr>
+  <tr>
+    <td>5</td><td>Volunteering Fair</td><td>02.04.2026</td><td>12:30</td><td>Sports Hall</td><td>0/500</td>
+    <td><button>Kaydol</button></td>
+  </tr>
+</table>
+<script>
+  function register(id){ if (id === 1235) { alert('The activity is full (kontenjan dolu).'); return; } alert('Registered to ' + id); }
+  function cancelReg(id){ alert('Registration cancelled ' + id); }
+  document.querySelectorAll('button:not([onclick])').forEach(b => b.onclick = () => confirm('Register?'));
+</script>
+</body>
+</html>

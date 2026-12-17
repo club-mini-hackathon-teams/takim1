@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>GE 250 Hatırlatıcı</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Bilkent Activities</h1>
+  <p class="sub">GE 250 Hatırlatıcı</p>
+  <label>Site adresi<input id="baseUrl" type="url" placeholder="http://localhost:3000"></label>
+  <label>Token <small>(sitede profil sayfanızdan kopyalayın)</small><input id="token" type="password" autocomplete="off"></label>
+  <button id="connect">Bağlan</button>
+  <p id="status" class="status"></p>
+  <hr>
+  <button id="syncNow" class="secondary">Şimdi senkronize et</button>
+  <p id="syncStatus" class="status"></p>
+  <p class="note">SRS'teki GE 250 sayfasını açtığınızda kayıtlarınız otomatik senkronize edilir. Eklenti hiçbir zaman sizin yerinize kayıt yapmaz.</p>
+  <script src="popup.js"></script>
+</body>
+</html>
