@@ -2,7 +2,7 @@
 
 > Bu repoda iki proje var:
 > - [`bilkent-activities/`](bilkent-activities/): etkinlik sitesi ve SRS GE 250 Chrome eklentileri (bu README)
-> - [`browser-extension/`](browser-extension/): GE 250 hatırlatıcı tarayıcı eklentisi (takımın ayrı projesi)
+> - [`browser-extension/`](browser-extension/): site kurmadan çalışan GE 250 mail hatırlatıcısı ([aşağıda](#ge250-hatırlatıcı-browser-extension))
 
 **SRS'teki GE 250 etkinlikleri ve kampüs etkinlikleri tek panoda; SRS'te kaydolduğun etkinliği unutmazsın.**
 
@@ -145,6 +145,28 @@ Eklentiler gerçek SRS GE 250 sayfasında da denendi: admin eklentisi Activities
 - Eklentiler sadece `stars.bilkent.edu.tr` üzerindeki GE 250 sayfasında (`/ge250/srs/`) çalışır. Şifre ya da çerez okumaz, kullanıcı adına tıklamaz veya kayıt yapmaz.
 - Eklentiler siteyle, kullanıcının sitedeki oturumuyla konuşur; başka bir siteye veri gitmez. Admin işlemleri sunucuda ayrıca kontrol edilir.
 - Şifreler `scrypt` ile hash'lenir. SRS'ten gelen metinler sayfada her zaman kaçışlanarak (escape) gösterilir.
+
+## GE250 Hatırlatıcı (`browser-extension`)
+
+Siteye üye olmadan, tek başına çalışan Chrome eklentisi. SRS'te **Register**'a basınca etkinliğin adını, saatini ve yerini okur, başlamasına 3 saat kala Bilkent mailine hatırlatma gönderir. Bilgisayar kapalı olsa da mail gider.
+
+```mermaid
+flowchart LR
+  A[SRS'te Register] -->|eklenti okur| B[Kayıt listesinde doğrulanır]
+  B --> C[Google Apps Script]
+  C -->|3 saat kala| D[Bilkent maili]
+```
+
+**Kurulum**
+1. `chrome://extensions` > **Geliştirici modu** > **Paketlenmemiş öğe yükle** > `browser-extension/extension` klasörü.
+2. Eklenti simgesine tıkla, Bilkent mailini yaz ve gelen 6 haneli kodu bir kez gir.
+3. SRS'te GE 250/251 sayfasında bir etkinliğe kaydol. Sağ altta "hatırlatma kuruldu" yazar.
+
+**Demo:** Eklenti penceresindeki **Demo sayfasını aç** ile SRS'e girmeden denenir. Etkinlikler uydurma, gelen mail gerçektir.
+
+**Siteden farkı:** Sunucu, Node.js veya API anahtarı gerektirmez. Etkinlik panosunu da kullanmak istiyorsan `bilkent-activities` yeterlidir. İki hatırlatıcı eklentisi aynı anda açıksa aynı etkinlik için ikisi de mail gönderebilir.
+
+Dosyalar, testler ve mail servisi: [`browser-extension/README.md`](browser-extension/README.md).
 
 ## Yol haritası
 - Okul duyuru maillerini **Gemini API** ile etkinliğe çevirmek
