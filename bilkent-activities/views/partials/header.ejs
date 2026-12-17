@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <title><%= [title, "Bilkent Activities"].filter(Boolean).join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="application-name" content="Bilkent Activities">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600&family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="/css/app.css">
+    <%# Apply the saved theme before the first paint, so the page never flashes in the wrong colours %>
+    <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "paper"</script>
+
+    <meta name="view-transition" content="same-origin">
+    <%# Without this Turbo draws its cached copy first and then the fresh page, so everything appears twice %>
+    <meta name="turbo-cache-control" content="no-preview">
+    <%# Joining or leaving redirects back to the same page: morph it in place and keep the scroll %>
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+    <script type="importmap">
+      { "imports": { "@hotwired/turbo": "/vendor/turbo.js", "@hotwired/stimulus": "/vendor/stimulus.js" } }
+    </script>
+    <script type="module" src="/js/application.js"></script>
+  </head>
+
+  <body>
+    <canvas class="pixel-trail" data-turbo-permanent id="pixel_trail" aria-hidden="true"></canvas>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a href="/" class="brand">Bilkent <em>Activities</em></a>
+
+        <nav class="site-nav" aria-label="Ana menü">
+          <button type="button" class="theme-button" data-controller="theme" data-action="theme#next" data-turbo-permanent id="theme_button" aria-label="Temayı değiştir" title="Temayı değiştir">
+            <span class="theme-button__icon" aria-hidden="true"></span><span class="theme-button__name" data-theme-target="name">Tema</span>
+          </button>
+          <% if (currentUser) { %>
+            <a href="/profile">Profilim</a>
+            <form action="/logout" method="post" class="button_to"><button type="submit" class="link-button">Çıkış</button></form>
+          <% } else { %>
+            <a href="/login">Giriş yap</a>
+            <a href="/signup" class="button button--primary">Hesap aç</a>
+          <% } %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container site-main">
+      <% if (flash.notice) { %>
+        <p class="flash flash--notice" role="status"><%= flash.notice %></p>
+      <% } %>
+      <% if (flash.alert) { %>
+        <p class="flash flash--alert" role="alert"><%= flash.alert %></p>
+      <% } %>

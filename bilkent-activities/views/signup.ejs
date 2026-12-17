@@ -1,0 +1,61 @@
+<%- include("partials/header") %>
+
+<div class="auth">
+  <div class="auth__intro">
+    <p class="hero__greeting reveal">Aramıza hoş geldin!</p>
+    <h1 class="reveal" style="--i: 1">Hiçbir etkinliği kaçırma</h1>
+    <ul class="auth__points reveal" style="--i: 2">
+      <li>SRS'teki GE 250 etkinlikleri ve kampüs etkinlikleri tek panoda</li>
+      <li>Aklına yatan etkinliklere tek tıkla katıl</li>
+      <li>Kaydolduğun etkinlikler için hatırlatma al</li>
+    </ul>
+    <p class="auth__switch reveal" style="--i: 3">Zaten hesabın var mı? <a href="/login">Giriş yap</a></p>
+  </div>
+
+  <form action="/signup" method="post" id="main_form" class="form form--flyer">
+    <%- include("partials/form_errors", { errors }) %>
+
+    <p class="form__section">Giriş bilgilerin</p>
+
+    <div class="field">
+      <label for="user_email">Email</label>
+      <input type="email" name="email" id="user_email" required autocomplete="username email" placeholder="ad.soyad@ug.bilkent.edu.tr" value="<%= values.email || "" %>">
+      <small>Hatırlatmalar bu adrese gönderilir.</small>
+    </div>
+
+    <div class="field-row" data-controller="password-match">
+      <div class="field">
+        <label for="user_password">Şifre</label>
+        <input type="password" name="password" id="user_password" required autocomplete="new-password" minlength="8" maxlength="72"
+               data-password-match-target="password" data-action="input->password-match#check">
+      </div>
+      <div class="field">
+        <label for="user_password_confirmation">Şifre tekrarı</label>
+        <input type="password" name="password_confirmation" id="user_password_confirmation" required autocomplete="new-password" minlength="8" maxlength="72"
+               data-password-match-target="confirmation" data-action="input->password-match#check">
+      </div>
+    </div>
+
+    <p class="form__section">Seni tanıyalım</p>
+
+    <div class="field">
+      <label for="user_name">İsim</label>
+      <input type="text" name="name" id="user_name" required autocomplete="name" maxlength="50" value="<%= values.name || "" %>">
+    </div>
+
+    <div class="field">
+      <label for="user_department">Bölüm</label>
+      <select name="department" id="user_department" required>
+        <option value="">Seç…</option>
+        <% DEPARTMENTS.forEach((d) => { %>
+          <option value="<%= d %>"<%= values.department === d ? " selected" : "" %>><%= departmentLabel(d) %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <button type="submit" class="button button--primary">Hesap aç</button>
+    <span class="flyer__strips form__strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </form>
+</div>
+
+<%- include("partials/footer") %>

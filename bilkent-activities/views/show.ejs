@@ -1,0 +1,60 @@
+<%- include("partials/header") %>
+<% const st = stamp(event) || { label: "Açık", style: "open" }; %>
+
+<article class="listing-detail">
+  <header class="listing-detail__header">
+    <div>
+      <p class="listing-card__category"><%= categoryLabel(event.category) %></p>
+      <h1><%= event.title %></h1>
+    </div>
+    <span id="listing_stamp" class="stamp stamp--<%= st.style %>"><%= st.label %></span>
+  </header>
+
+  <p class="listing-detail__description"><%= event.description %></p>
+
+  <dl class="meta meta--rows">
+    <div><dt>Zaman</dt><dd><%= timeRange(event) %></dd></div>
+    <div><dt>Konum</dt><dd><%= event.location || "Belirtilmedi" %></dd></div>
+    <div><dt>Kaynak</dt><dd><%= event.srs_id ? "SRS · GE 250" : "Kampüs" %></dd></div>
+  </dl>
+
+  <%# Join / leave only swap this box: the rest of the page stays as it is %>
+  <turbo-frame id="participation">
+  <section id="participation_box" class="participation" aria-label="Katılım">
+    <% if (frameRequest && (flash.notice || flash.alert)) { %><p class="flash flash--<%= flash.alert ? "alert" : "notice" %> flash--inline" role="status"><%= flash.alert || flash.notice %></p><% } %>
+    <div class="participation__head">
+      <p class="participation__count"><strong><%= event.participants_count %></strong> kişi katılıyor</p>
+
+      <% const ended = event.ends_at <= new Date().toISOString(); %>
+      <% if (!currentUser) { %>
+        <% if (!ended) { %><a href="/login" class="button button--primary" data-turbo-frame="_top">Katılmak için giriş yap</a><% } %>
+      <% } else if (joined) { %>
+        <form action="/events/<%= event.id %>/leave" method="post" class="button_to"><button type="submit" class="button">Ayrıl</button></form>
+      <% } else if (!ended) { %>
+        <form action="/events/<%= event.id %>/join" method="post" class="button_to"><button type="submit" class="button button--primary">Katıl</button></form>
+      <% } %>
+    </div>
+
+    <% if (event.srs_id) { %>
+      <p class="participation__note muted">Asıl kayıt SRS'te yapılır; eklentin SRS kaydını görünce hatırlatma otomatik kurulur.
+        <a href="https://stars.bilkent.edu.tr/srs/" target="_blank" rel="noopener">SRS'te kaydol</a></p>
+    <% } %>
+
+    <% if (participants.length) { %>
+      <ul class="participants">
+        <% participants.forEach((p) => { %>
+          <li><%= p.name %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+  </turbo-frame>
+
+  <div class="actions">
+    <a href="<%= calendarUrl %>" class="button" target="_blank" rel="noopener">Google Takvime ekle</a>
+  </div>
+</article>
+
+<p class="back-link"><a href="/">← Tüm etkinlikler</a></p>
+
+<%- include("partials/footer") %>
