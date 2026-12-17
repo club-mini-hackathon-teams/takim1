@@ -368,3 +368,16 @@ a.tab--active .tab__count { background: var(--ink); color: var(--paper); }
 .form-errors { padding: 10px 14px; border-left: 4px solid var(--rust); background: var(--paper); }
 .form-errors p { margin: 0; font-weight: 600; }
 .form-errors ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* Extension token on the student's own profile */
+.extension-token { display: grid; gap: 4px; max-width: 480px; margin-top: 18px; padding: 12px 14px; border: 1.5px dashed var(--line); border-radius: 3px; background: var(--card); }
+.extension-token code { padding: 6px 8px; background: var(--paper); font-size: 0.9rem; overflow-wrap: anywhere; user-select: all; }
+
+/* Node port additions: reminders list, GE 250 note */
+.button_to { display: inline; margin: 0; }
+.participation__note { margin: 12px 0 0; font-size: 0.93rem; }
+.reminder-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.reminder { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 10px 14px; border: 1.5px dashed var(--line); border-radius: 3px; background: var(--card); }
+.reminder a { font-weight: 600; }
+.reminder__status { margin-left: auto; font-size: 0.85rem; color: var(--ink-soft); }
+.reminder__status--sent { color: inherit; font-weight: 600; }

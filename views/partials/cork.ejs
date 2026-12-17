@@ -1,0 +1,21 @@
+<div class="cork-wrap">
+  <h2 class="cork-label reveal">Yaklaşanlar</h2>
+  <div class="cork" role="group" aria-label="Yaklaşan etkinlikler">
+    <% if (pinned.length) { %>
+      <% pinned.forEach((event) => { %>
+        <a href="/events/<%= event.id %>" class="flyer flyer--<%= event.category %>">
+          <span class="flyer__category"><%= categoryLabel(event.category) %></span>
+          <span class="flyer__title"><%= event.title %></span>
+          <span class="flyer__time"><%= formatLong(event.starts_at) %></span>
+          <span class="flyer__countdown"><%= daysLeft(event) %></span>
+          <span class="flyer__strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </a>
+      <% }) %>
+    <% } else { %>
+      <a href="#etkinlikler" class="flyer flyer--empty">
+        <span class="flyer__title">Pano şimdilik boş.</span>
+        <span class="flyer__time">Yeni etkinlikler yakında</span>
+      </a>
+    <% } %>
+  </div>
+</div>

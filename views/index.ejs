@@ -1,0 +1,56 @@
+<%- include("partials/header") %>
+
+<section class="hero">
+  <div class="hero__text">
+    <p class="hero__greeting reveal">Hoş geldin!</p>
+    <h1 class="reveal" style="--i: 1">Kampüste bugün <em class="marker">ne var?</em></h1>
+    <p class="hero__lead reveal" style="--i: 2">SRS'teki GE 250 etkinlikleri ve kampüs etkinlikleri tek panoda. Kaydolduğun etkinlik için hatırlatma gelir, hiçbirini kaçırmazsın.</p>
+
+    <div class="hero__actions reveal" style="--i: 3">
+      <a href="#etkinlikler" class="button button--primary">Etkinliklere göz at ↓</a>
+      <% if (!currentUser) { %><a href="/signup">ya da hesap aç</a><% } %>
+    </div>
+  </div>
+
+  <%- include("partials/cork", { pinned }) %>
+</section>
+
+<section class="steps" aria-label="Nasıl çalışıyor">
+  <ol>
+    <li class="reveal" style="--i: 4"><span class="steps__number">1</span><strong>Admin SRS'ten aktarır</strong> GE 250 etkinlik listesi eklentiyle panoya gelir.</li>
+    <li class="reveal" style="--i: 5"><span class="steps__number">2</span><strong>Sen SRS'te kaydolursun</strong> Asıl kayıt her zamanki gibi SRS'te yapılır.</li>
+    <li class="reveal" style="--i: 6"><span class="steps__number">3</span><strong>Eklenti kaydını doğrular</strong> Kaydın görülünce hatırlatma otomatik kurulur.</li>
+  </ol>
+</section>
+
+<section id="etkinlikler" class="board">
+  <h2 class="section-title">Panodaki etkinlikler</h2>
+
+  <nav class="tabs" aria-label="Zaman">
+    <% Object.entries(groups).forEach(([key, label]) => { %>
+      <a href="<%= boardUrl({ when: key, category }) %>" class="tab<%= group === key ? " tab--active" : "" %>"<% if (group === key) { %> aria-current="true"<% } %>>
+        <%= label %>
+        <span class="tab__count"><%= counts[key] %></span>
+      </a>
+    <% }) %>
+  </nav>
+
+  <nav class="filters" aria-label="Kategoriye göre filtrele">
+    <a href="<%= boardUrl({ when: group }) %>" class="filter<%= category ? "" : " filter--active" %>">Tümü</a>
+    <% Object.entries(CATEGORIES).forEach(([key, label]) => { %>
+      <a href="<%= boardUrl({ when: group, category: key }) %>" class="filter<%= category === key ? " filter--active" : "" %>"><%= label %></a>
+    <% }) %>
+  </nav>
+
+  <% if (events.length) { %>
+    <div class="listing-grid">
+      <% events.forEach((event) => { %><%- include("partials/listing", { event }) %><% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-state__title"><%= group === "today" ? "Bugün için etkinlik yok." : group === "week" ? "Bu hafta etkinlik yok." : "Yaklaşan etkinlik yok." %></p>
+    </div>
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>

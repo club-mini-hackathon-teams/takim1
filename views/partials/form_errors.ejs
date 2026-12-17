@@ -1,0 +1,10 @@
+<% if (errors && errors.length) { %>
+  <div class="form-errors" role="alert">
+    <p>Lütfen şunları düzelt:</p>
+    <ul>
+      <% errors.forEach((message) => { %>
+        <li><%= message %></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>

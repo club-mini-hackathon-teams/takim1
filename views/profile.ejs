@@ -1,0 +1,46 @@
+<%- include("partials/header") %>
+
+<section class="profile">
+  <div>
+    <h1><%= user.name %></h1>
+    <p class="profile__department"><%= departmentLabel(user.department) %></p>
+    <div class="extension-token">
+      <p class="field__label">Eklenti anahtarın<%= user.is_admin ? " (admin)" : "" %></p>
+      <code><%= user.api_token %></code>
+      <small class="muted">Bilkent Activities eklentisine yapıştır; SRS'teki GE 250 kayıtların buraya gelir. Kimseyle paylaşma.</small>
+    </div>
+  </div>
+</section>
+
+<section id="katildiklarin" class="dashboard-section">
+  <div class="section-heading">
+    <h2 class="section-title">Katıldıkların</h2>
+    <a href="/#etkinlikler">Panoya göz at</a>
+  </div>
+  <% if (joined.length) { %>
+    <div class="listing-grid">
+      <% joined.forEach((event) => { %><%- include("partials/listing", { event }) %><% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted">Henüz bir etkinliğe katılmadın. <a href="/#etkinlikler">Panoya göz at</a></p>
+  <% } %>
+</section>
+
+<section id="hatirlatmalar" class="dashboard-section">
+  <h2 class="section-title">Hatırlatmaların</h2>
+  <% if (reminders.length) { %>
+    <ul class="reminder-list">
+      <% reminders.forEach((r) => { %>
+        <li class="reminder">
+          <a href="/events/<%= r.event_id %>"><%= r.title %></a>
+          <span class="muted"><%= formatDateTime(r.remind_at) %><%= r.source === "srs" ? " · SRS kaydı" : "" %></span>
+          <span class="reminder__status<%= r.reminded_at ? " reminder__status--sent" : "" %>"><%= r.reminded_at ? "Gönderildi" : "Bekliyor" %></span>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p class="muted">Henüz hatırlatman yok.</p>
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>
