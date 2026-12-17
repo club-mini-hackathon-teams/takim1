@@ -32,6 +32,28 @@ const events = [
   [null, "Köy Okulu Gönüllü Ziyareti", "Ankara çevresindeki bir köy okuluna kitap ve kırtasiye götürüyoruz.", "volunteering", "Ana Kapı (servis)", at(6, 9), 6],
   ["GE250-1005", "Girişimcilik Paneli", "Bilkent mezunu girişimciler deneyimlerini anlatıyor.", "other", "Mithat Çoruh Amfi", at(10, 15, 40), 2],
   [null, "Kapadokya Gezisi", "Hafta sonu Kapadokya'ya iki günlük kulüp gezisi.", "travel", "Doğu Kampüs otobüs durağı", at(14, 7), 36],
+  // more of the term, so the board has a few pages
+  ["GE250-1006", "Mindfulness Atölyesi", "Sınav stresine karşı nefes ve farkındalık egzersizleri.", "other", "Sağlık Merkezi Salon 2", at(1, 12, 40), 1],
+  ["GE250-1007", "Kütüphane Araştırma Becerileri", "Veri tabanlarında kaynak bulma ve doğru atıf yapma.", "study", "Kütüphane B-Blok", at(2, 13, 40), 1],
+  [null, "Satranç Turnuvası", "Bilkent Satranç Kulübü'nün dönem sonu açık turnuvası.", "games", "Öğrenci Merkezi 2. kat", at(2, 15), 4],
+  ["GE250-1008", "Film Gösterimi: Hidden Figures", "Gösterim sonrası bilimde kadınlar üzerine kısa sohbet.", "arts", "B-Z08", at(3, 18), 2.5],
+  [null, "Sabah Koşusu", "Kampüs içinde 5 km tempolu koşu, her seviyeye uygun.", "sports", "Doğu Kampüs Pist", at(4, 8), 1],
+  ["GE250-1009", "İşaret Dili Eğitimi", "Temel Türk İşaret Dili, iki oturumlu giriş dersi.", "other", "Online", at(4, 17), 1.5],
+  [null, "Robotik Kulübü Demo Günü", "Dönem boyunca yapılan robotlar sahnede.", "other", "EA Binası Fuaye", at(5, 16), 3],
+  ["GE250-1010", "Bilkent Gençlik Senfoni Orkestrası", "Dönem sonu konseri, bilet gereklidir.", "music", "Bilkent Konser Salonu", at(7, 20), 2],
+  [null, "Fotoğraf Yürüyüşü", "Gün batımında kampüs fotoğrafları, telefonla da katılabilirsin.", "arts", "Ana Kapı", at(8, 16, 30), 2],
+  ["GE250-1011", "Kariyer Merkezi: CV Kliniği", "Birebir CV ve LinkedIn profili geri bildirimi.", "other", "Kariyer Merkezi", at(9, 11), 3],
+  [null, "Kulüpler Arası Voleybol", "Karma takımlar, kayıt yerinde.", "sports", "Ana Spor Salonu", at(11, 18), 3],
+  ["GE250-1012", "Sürdürülebilir Kampüs Paneli", "Kampüste atık ve enerji üzerine öğrenci projeleri.", "volunteering", "Mithat Çoruh Amfi", at(12, 14), 2],
+  // already over: the "Geçmiş etkinlikler" tab
+  ["GE250-0901", "Dönem Açılış Konseri", "Bilkent Senfoni Orkestrası ile dönem açılışı.", "music", "Bilkent Konser Salonu", at(-60, 19), 2],
+  ["GE250-0902", "How to Use AI?", "Yapay zekâ araçlarını derslerde doğru kullanmak.", "other", "B-Z01", at(-45, 13, 40), 1.5],
+  [null, "Güz Pikniği", "Kulüplerin tanışma pikniği.", "social", "Göl Kenarı", at(-40, 12), 4],
+  ["GE250-0903", "Akademik Dürüstlük Semineri", "İntihal, atıf ve yapay zekâ kullanımı kuralları.", "study", "EE-01 Amfi", at(-30, 15, 40), 1],
+  [null, "Cadılar Bayramı Partisi", "Kostüm yarışması ve müzik.", "social", "Öğrenci Merkezi", at(-48, 21), 4],
+  ["GE250-0904", "Mental Health Awareness Talk", "Ruh sağlığı farkındalığı söyleşisi.", "other", "Sağlık Merkezi", at(-20, 14, 40), 1],
+  [null, "Ankara Kalesi Gezisi", "Tarihi Ankara yürüyüşü.", "travel", "Ana Kapı (servis)", at(-14, 9), 6],
+  ["GE250-0905", "Library Research Skills", "Kaynak bulma atölyesi (İngilizce).", "study", "Kütüphane", at(-7, 12, 40), 1],
 ];
 
 const insertEvent = db.prepare(
@@ -42,7 +64,7 @@ const eventIds = events.map(([srsId, title, description, category, location, sta
 const insertReg = db.prepare("INSERT OR IGNORE INTO registrations (user_id, event_id, source, remind_at) VALUES (?, ?, ?, ?)");
 const register = (user, eventIndex, source = "site") => {
   const start = Date.parse(db.prepare("SELECT starts_at FROM events WHERE id = ?").get(eventIds[eventIndex]).starts_at);
-  insertReg.run(user.id, eventIds[eventIndex], source, iso(start - HOUR));
+  insertReg.run(user.id, eventIds[eventIndex], source, iso(start - 2 * HOUR));
 };
 register(students[0], 1, "srs"); register(students[0], 3, "srs"); register(students[0], 5);
 register(students[1], 0); register(students[1], 1, "srs"); register(students[1], 4, "srs");

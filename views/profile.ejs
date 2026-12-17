@@ -5,9 +5,8 @@
     <h1><%= user.name %></h1>
     <p class="profile__department"><%= departmentLabel(user.department) %></p>
     <div class="extension-token">
-      <p class="field__label">Eklenti anahtarın<%= user.is_admin ? " (admin)" : "" %></p>
-      <code><%= user.api_token %></code>
-      <small class="muted">Bilkent Activities eklentisine yapıştır; SRS'teki GE 250 kayıtların buraya gelir. Kimseyle paylaşma.</small>
+      <p class="field__label">Chrome eklentisi<%= user.is_admin ? " (admin)" : "" %></p>
+      <small class="muted">Bu tarayıcıda giriş yapmış olman yeterli: eklenti SRS'teki GE 250 kayıtlarını bu hesaba bağlar, kaydolunca hatırlatma kurar, iptal edince siler.</small>
     </div>
   </div>
 </section>
@@ -32,9 +31,22 @@
     <ul class="reminder-list">
       <% reminders.forEach((r) => { %>
         <li class="reminder">
-          <a href="/events/<%= r.event_id %>"><%= r.title %></a>
+          <%# Cancel / restore only swap this row %>
+          <turbo-frame id="reminder_<%= r.id %>" class="reminder__frame">
+          <a href="/events/<%= r.event_id %>" data-turbo-frame="_top"><%= r.title %></a>
           <span class="muted"><%= formatDateTime(r.remind_at) %><%= r.source === "srs" ? " · SRS kaydı" : "" %></span>
-          <span class="reminder__status<%= r.reminded_at ? " reminder__status--sent" : "" %>"><%= r.reminded_at ? "Gönderildi" : "Bekliyor" %></span>
+          <% if (r.reminded_at) { %>
+            <span class="reminder__status reminder__status--sent">Gönderildi</span>
+          <% } else if (r.reminder_off) { %>
+            <span class="reminder__status">İptal edildi</span>
+            <form action="/reminders/<%= r.id %>/restore" method="post" class="button_to"><button type="submit" class="link-button">Tekrar kur</button></form>
+          <% } else { %>
+            <span class="reminder__status">Bekliyor</span>
+            <form action="/reminders/<%= r.id %>/cancel" method="post" class="button_to"><button type="submit" class="link-button link-button--danger">İptal et</button></form>
+            <form action="/reminders/<%= r.id %>/send" method="post" class="button_to"><button type="submit" class="link-button">Şimdi gönder</button></form>
+          <% } %>
+          <% if (frameRequest && (flash.notice || flash.alert)) { %><p class="flash flash--<%= flash.alert ? "alert" : "notice" %> flash--inline" role="status"><%= flash.alert || flash.notice %></p><% } %>
+          </turbo-frame>
         </li>
       <% }) %>
     </ul>

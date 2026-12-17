@@ -9,7 +9,8 @@ export const CATEGORIES = {
 };
 
 // Bilkent accounts only: bilkent.edu.tr or a subdomain such as ug.bilkent.edu.tr
-export const BILKENT_EMAIL = /^[^@\s]+@([a-z0-9-]+\.)?bilkent\.edu\.tr$/;
+// Any address works; the reminder mails go to whatever the student signs up with
+export const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export function openDb(file = process.env.DB_FILE || "data/app.sqlite") {
   if (file !== ":memory:") mkdirSync("data", { recursive: true });
@@ -49,6 +50,10 @@ export function openDb(file = process.env.DB_FILE || "data/app.sqlite") {
       UNIQUE (user_id, event_id)
     );
   `);
+  // Added after the first schema: the student can switch a reminder off without leaving the event
+  try { db.exec("ALTER TABLE registrations ADD COLUMN reminder_off INTEGER NOT NULL DEFAULT 0"); } catch {}
+  // Two reminders: a day before (day_reminded_at) and 2 hours before (remind_at / reminded_at)
+  try { db.exec("ALTER TABLE registrations ADD COLUMN day_reminded_at TEXT"); } catch {}
   return db;
 }
 

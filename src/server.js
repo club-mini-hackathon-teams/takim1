@@ -1,3 +1,5 @@
+// Optional .env (RESEND_API_KEY, MAIL_FROM, SITE_URL, SESSION_SECRET, PORT)
+try { process.loadEnvFile(); } catch {}
 import { buildApp } from "./app.js";
 import { startReminderWorker } from "./reminders.js";
 

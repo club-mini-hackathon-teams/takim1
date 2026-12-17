@@ -24,10 +24,10 @@ const post = (path, data, cookie) => fetch(base + path, {
 });
 const signupData = (email) => ({ name: "Test Öğrenci", email, password: "password123", password_confirmation: "password123", department: "cs" });
 
-test("signup rejects non-Bilkent email", async () => {
-  const res = await post("/signup", signupData("someone@gmail.com"));
+test("signup rejects an invalid email", async () => {
+  const res = await post("/signup", signupData("someone@nowhere"));
   assert.equal(res.status, 422);
-  assert.match(await res.text(), /Email Bilkent adresi olmalı/);
+  assert.match(await res.text(), /Geçerli bir email adresi gir/);
 });
 
 let cookie;
@@ -37,7 +37,7 @@ test("signup accepts ug.bilkent.edu.tr and logs in", async () => {
   cookie = res.headers.get("set-cookie").split(";")[0];
   const profile = await fetch(base + "/profile", { headers: { cookie } });
   assert.equal(profile.status, 200);
-  assert.match(await profile.text(), /Eklenti anahtarın/);
+  assert.match(await profile.text(), /Chrome eklentisi/);
 });
 
 test("home page lists an upcoming event", async () => {
