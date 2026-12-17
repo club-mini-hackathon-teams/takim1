@@ -18,13 +18,16 @@
     <div><dt>Kaynak</dt><dd><%= event.srs_id ? "SRS · GE 250" : "Kampüs" %></dd></div>
   </dl>
 
+  <%# Join / leave only swap this box: the rest of the page stays as it is %>
+  <turbo-frame id="participation">
   <section id="participation_box" class="participation" aria-label="Katılım">
+    <% if (frameRequest && (flash.notice || flash.alert)) { %><p class="flash flash--<%= flash.alert ? "alert" : "notice" %> flash--inline" role="status"><%= flash.alert || flash.notice %></p><% } %>
     <div class="participation__head">
       <p class="participation__count"><strong><%= event.participants_count %></strong> kişi katılıyor</p>
 
       <% const ended = event.ends_at <= new Date().toISOString(); %>
       <% if (!currentUser) { %>
-        <% if (!ended) { %><a href="/login" class="button button--primary">Katılmak için giriş yap</a><% } %>
+        <% if (!ended) { %><a href="/login" class="button button--primary" data-turbo-frame="_top">Katılmak için giriş yap</a><% } %>
       <% } else if (joined) { %>
         <form action="/events/<%= event.id %>/leave" method="post" class="button_to"><button type="submit" class="button">Ayrıl</button></form>
       <% } else if (!ended) { %>
@@ -45,6 +48,7 @@
       </ul>
     <% } %>
   </section>
+  </turbo-frame>
 
   <div class="actions">
     <a href="<%= calendarUrl %>" class="button" target="_blank" rel="noopener">Google Takvime ekle</a>
