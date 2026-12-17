@@ -1,0 +1,70 @@
+<% content_for :title, "Panom" %>
+
+<section class="hero hero--member">
+  <div class="hero__text">
+    <p class="hero__greeting reveal">Tekrar hoş geldin!</p>
+    <h1 class="welcome-title reveal" style="--i: 1">Merhaba, <%= current_user.name %></h1>
+
+    <ul class="stats reveal" style="--i: 2">
+      <li>
+        <%= link_to root_path(group: "happening", anchor: "ilanlar"), data: { controller: "board-jump", board_jump_group_value: "happening", action: "board-jump#open" } do %>
+          <strong><%= @happening_count %></strong> şu an gerçekleşiyor
+        <% end %>
+      </li>
+      <li>
+        <%= link_to root_path(group: "active", anchor: "ilanlar"), data: { controller: "board-jump", board_jump_group_value: "active", action: "board-jump#open" } do %>
+          <strong><%= @active_count %></strong> yaklaşan ilan
+        <% end %>
+      </li>
+      <li><a href="#katildiklarin" data-turbo="false"><strong><%= @joined_count %></strong> katıldığın ilan</a></li>
+      <li><a href="#ilanlarim" data-turbo="false"><strong><%= @my_active_count %></strong> senin aktif ilanın</a></li>
+    </ul>
+  </div>
+
+  <%= render "listings/cork", listings: @pinned_listings, empty_path: "#ilanlar",
+        empty_title: "Yaklaşan bir etkinliğin yok.", empty_hint: "Panodan bir ilana katıl" %>
+</section>
+
+<section id="katildiklarin" class="dashboard-section">
+  <div class="section-heading">
+    <h2 class="section-title">Katıldıkların</h2>
+    <%= link_to "Tümünü gör", root_path(group: "joined", anchor: "ilanlar") %>
+  </div>
+
+  <% if @joined_listings.any? %>
+    <div class="listing-grid">
+      <%= render partial: "listings/listing", collection: @joined_listings %>
+    </div>
+  <% else %>
+    <p class="muted">Henüz bir ilana katılmadın. <a href="#ilanlar" data-turbo="false">Panoya göz at</a></p>
+  <% end %>
+</section>
+
+<section id="ilanlarim" class="dashboard-section">
+  <div class="section-heading">
+    <h2 class="section-title">Yaklaşan ilanların</h2>
+    <%= link_to "Tüm ilanların", current_user %>
+  </div>
+
+  <% if @my_listings.any? %>
+    <div class="listing-grid">
+      <%= render partial: "listings/listing", collection: @my_listings %>
+    </div>
+  <% else %>
+    <p class="muted">Yaklaşan bir ilanın yok. <%= link_to "Yeni bir tane as", new_listing_path %></p>
+  <% end %>
+</section>
+
+<% if @department_listings.any? %>
+  <section class="dashboard-section">
+    <h2 class="section-title"><%= department_label(current_user.department) %> bölümünden ilanlar</h2>
+    <div class="listing-grid">
+      <%= render partial: "listings/listing", collection: @department_listings %>
+    </div>
+  </section>
+<% end %>
+
+<section id="ilanlar" class="board dashboard-section">
+  <h2 class="section-title">Pano</h2>
+  <%= render "listings/board", filters: true %>
+</section>

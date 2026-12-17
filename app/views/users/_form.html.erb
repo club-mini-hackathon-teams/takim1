@@ -1,0 +1,32 @@
+<%= form_with model: user, url: signup_path, id: "main_form", class: "form form--flyer" do |form| %>
+  <%= render "shared/form_errors", record: user %>
+
+
+  <p class="form__section">Giriş bilgilerin</p>
+
+  <div class="field">
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true, autocomplete: "username email" %>
+  </div>
+
+  <div class="field-row" data-controller="password-match">
+    <div class="field">
+      <%= form.label :password %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72,
+            data: { password_match_target: "password", action: "input->password-match#check" } %>
+    </div>
+    <div class="field">
+      <%= form.label :password_confirmation %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72,
+            data: { password_match_target: "confirmation", action: "input->password-match#check" } %>
+    </div>
+  </div>
+
+  <p class="form__section">Seni tanıyalım</p>
+
+  <%= render "shared/counted_field", form: form, attribute: :name, max: User::NAME_MAX_LENGTH, field_options: { required: true, autocomplete: "name" } %>
+  <%= render "users/profile_fields", form: form %>
+
+  <%= form.submit "Hesap aç", class: "button button--primary", data: { turbo_submits_with: "Hesap açılıyor…" } %>
+  <span class="flyer__strips form__strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+<% end %>

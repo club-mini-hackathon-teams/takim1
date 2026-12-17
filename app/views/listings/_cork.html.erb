@@ -1,0 +1,22 @@
+<div class="cork-wrap">
+  <h2 class="cork-label reveal">Yaklaşanlar</h2>
+  <div class="cork" role="group" aria-label="Yaklaşan ilanlar">
+    <% if listings.any? %>
+      <% listings.each do |listing| %>
+        <%= link_to listing, class: "flyer flyer--#{listing.category}" do %>
+          <span class="flyer__category"><%= category_label(listing.category) %></span>
+          <span class="flyer__title"><%= listing.title %></span>
+          <span class="flyer__time"><%= l(listing.starts_at, format: :listing) %></span>
+          <span class="flyer__countdown"><%= days_left_label(listing) %></span>
+          <span class="flyer__strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%# Turbo would swallow the scroll of a same-page link, so those stay with the browser %>
+      <%= link_to empty_path, class: "flyer flyer--empty", data: { turbo: !empty_path.start_with?("#") } do %>
+        <span class="flyer__title"><%= empty_title %></span>
+        <span class="flyer__time"><%= empty_hint %></span>
+      <% end %>
+    <% end %>
+  </div>
+</div>

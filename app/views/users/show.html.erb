@@ -1,0 +1,22 @@
+<% content_for :title, @user.name %>
+
+<section class="profile">
+  <div>
+    <h1><%= @user.name %></h1>
+    <p class="profile__department"><%= department_label(@user.department) %></p>
+    <% if @user.about.present? %>
+      <p><%= @user.about %></p>
+    <% end %>
+    <% if current_user == @user %>
+      <%= link_to "Profili düzenle", edit_profile_path, class: "button button--primary" %>
+    <% end %>
+  </div>
+  <% if @user.average_rating.positive? %>
+    <p class="rating"><strong><%= number_with_precision(@user.average_rating, precision: 1, separator: ",") %></strong> / 5</p>
+  <% else %>
+    <p class="rating">Henüz puan yok</p>
+  <% end %>
+</section>
+
+<h2 class="section-title">İlanları</h2>
+<%= render "listings/board" %>

@@ -1,0 +1,137 @@
+tr:
+  app_name: "Bilkent Activities"
+
+  flash:
+    login_required: "Bunun için önce giriş yapmalısın."
+    too_many_attempts: "Çok fazla deneme yaptın. Birkaç dakika sonra tekrar dene."
+    logged_out: "Çıkış yaptın."
+    invalid_login: "Email ya da şifre hatalı."
+    signed_up: "Hesabın oluşturuldu, hoş geldin!"
+    profile_updated: "Profilin güncellendi."
+    listing_created: "İlanın panoya asıldı."
+    listing_updated: "İlan güncellendi."
+    listing_deleted: "İlan silindi."
+    joined: "Katıldın!"
+    left: "İlandan ayrıldın."
+    cannot_leave: "Bitmiş bir ilandan ayrılamazsın."
+
+  listing:
+    starts_today: "Bugün"
+    starts_tomorrow: "Yarın"
+    days_left: "%{count} gün kaldı"
+    groups:
+      active: "Aktif"
+      happening: "Gerçekleşiyor"
+      inactive: "Deaktif"
+      joined: "Katıldıklarım"
+    empty:
+      active: "Şu an aktif ilan yok."
+      happening: "Şu an gerçekleşen bir etkinlik yok."
+      inactive: "Deaktif ilan yok."
+      joined: "Henüz bir ilana katılmadın."
+    categories:
+      sports: "Spor"
+      study: "Ders Çalışma"
+      project: "Proje"
+      social: "Sosyal"
+      games: "Oyun"
+      music: "Müzik"
+      arts: "Sanat"
+      travel: "Gezi"
+      volunteering: "Gönüllülük"
+      other: "Diğer"
+    statuses:
+      open: "Açık"
+      occupied: "Dolu"
+      cancelled: "İptal"
+      completed: "Bitti"
+
+  activerecord:
+    models:
+      user: "Kullanıcı"
+      listing: "İlan"
+    attributes:
+      user:
+        name: "Ad Soyad"
+        email: "Email"
+        password: "Şifre"
+        password_confirmation: "Şifre (tekrar)"
+        department: "Bölüm"
+        about: "Hakkında"
+        average_rating: "Ortalama puan"
+      listing:
+        user: "Kullanıcı"
+        title: "Başlık"
+        description: "Açıklama"
+        category: "Kategori"
+        starts_at: "Başlangıç"
+        ends_at: "Bitiş"
+        location: "Konum"
+        capacity: "Kontenjan"
+        status: "Durum"
+        late_join_allowed: "Geç katılım"
+    errors:
+      models:
+        listing:
+          attributes:
+            ends_at:
+              before_start: "başlangıçtan sonra olmalı"
+            capacity:
+              below_participants: "%{count} katılımcıdan az olamaz"
+            status:
+              full: "kontenjan doluyken açık olamaz"
+        participation:
+          attributes:
+            base:
+              own_listing: "Kendi ilanına katılamazsın."
+              already_joined: "Bu ilana zaten katıldın."
+              full: "Bu ilanın kontenjanı doldu."
+              closed: "Bu ilana artık katılınamıyor."
+
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "boş bırakılamaz"
+      required: "zorunlu"
+      present: "boş olmalı"
+      taken: "zaten kullanılıyor"
+      invalid: "geçersiz"
+      inclusion: "listedeki değerlerden biri olmalı"
+      exclusion: "kullanılamaz"
+      confirmation: "%{attribute} ile aynı olmalı"
+      empty: "boş bırakılamaz"
+      accepted: "kabul edilmeli"
+      too_long: "en fazla %{count} karakter olabilir"
+      too_short: "en az %{count} karakter olmalı"
+      wrong_length: "%{count} karakter olmalı"
+      not_a_number: "sayı olmalı"
+      not_an_integer: "tam sayı olmalı"
+      greater_than: "%{count} değerinden büyük olmalı"
+      greater_than_or_equal_to: "en az %{count} olmalı"
+      less_than: "%{count} değerinden küçük olmalı"
+      less_than_or_equal_to: "en fazla %{count} olabilir"
+      equal_to: "%{count} olmalı"
+      other_than: "%{count} olamaz"
+      in: "%{count} aralığında olmalı"
+      odd: "tek sayı olmalı"
+      even: "çift sayı olmalı"
+
+  date:
+    order:
+      - :day
+      - :month
+      - :year
+    day_names: ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"]
+    abbr_day_names: ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+    month_names: [~, "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    abbr_month_names: [~, "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+    formats:
+      default: "%d.%m.%Y"
+
+  time:
+    am: "öö"
+    pm: "ös"
+    formats:
+      default: "%d %B %Y %H:%M"
+      listing: "%-d %b %a, %H:%M"
+      clock: "%H:%M"

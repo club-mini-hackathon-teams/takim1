@@ -1,0 +1,34 @@
+<% content_for :title, @listing.title %>
+
+<article class="listing-detail">
+  <header class="listing-detail__header">
+    <div>
+      <p class="listing-card__category"><%= category_label(@listing.category) %></p>
+      <h1><%= @listing.title %></h1>
+    </div>
+    <%= render "listings/stamp", listing: @listing %>
+  </header>
+
+  <p class="listing-detail__description"><%= @listing.description %></p>
+
+  <dl class="meta meta--rows">
+    <div><dt>Zaman</dt><dd><%= listing_time_range(@listing) %></dd></div>
+    <div><dt>Konum</dt><dd><%= @listing.location.presence || "Belirtilmedi" %></dd></div>
+    <div>
+      <dt>İlan sahibi</dt>
+      <dd><%= link_to @listing.user.name, @listing.user %> · <%= department_label(@listing.user.department) %></dd>
+    </div>
+  </dl>
+
+  <%= render "listings/participation_box", listing: @listing %>
+
+  <% if current_user == @listing.user %>
+    <div class="actions">
+      <%= link_to "Düzenle", edit_listing_path(@listing), class: "button button--primary" %>
+      <%= button_to "İlanı sil", @listing, method: :delete, class: "link-button link-button--danger",
+            form: { data: { turbo_confirm: "Bu ilan silinsin mi? Bu işlem geri alınamaz." } } %>
+    </div>
+  <% end %>
+</article>
+
+<p class="back-link"><%= link_to "← Tüm ilanlar", root_path %></p>

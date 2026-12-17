@@ -1,0 +1,41 @@
+<div data-controller="listing-board" data-action="turbo:before-frame-render->listing-board#render">
+  <nav class="tabs" aria-label="İlan durumu">
+    <% @groups.each do |group| %>
+      <%= link_to url_for(group: group, category: @category), class: class_names("tab", "tab--active": @group == group),
+            aria: { current: (@group == group ? "true" : nil) },
+            data: { listing_board_target: "tab", group: group, turbo_frame: "listings", turbo_action: "advance", action: "click->listing-board#select" } do %>
+        <%= t("listing.groups.#{group}") %>
+        <span class="tab__count" data-listing-board-target="count" data-group="<%= group %>"><%= @group_counts[group] %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <% if local_assigns[:filters] %>
+    <nav class="filters" aria-label="Kategoriye göre filtrele">
+      <%= link_to "Tümü", url_for(group: @group), class: class_names("filter", "filter--active": @category.nil?),
+            data: { listing_board_target: "filter", category: "", turbo_frame: "listings", turbo_action: "advance", action: "click->listing-board#select" } %>
+      <% Listing::CATEGORIES.each do |category| %>
+        <%= link_to category_label(category), url_for(group: @group, category: category),
+              class: class_names("filter", "filter--active": @category == category),
+              data: { listing_board_target: "filter", category: category, turbo_frame: "listings", turbo_action: "advance", action: "click->listing-board#select" } %>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <%# Only the listings live in the frame, so the tabs and filters above are never redrawn. %>
+  <%= turbo_frame_tag "listings", data: { turbo_action: "advance", counts: @group_counts.to_json } do %>
+    <% if @listings.any? %>
+      <div class="listing-grid">
+        <%= render partial: "listings/listing", collection: @listings %>
+      </div>
+
+      <% if @pagy.last > 1 %>
+        <div class="pagination"><%== @pagy.series_nav %></div>
+      <% end %>
+    <% else %>
+      <div class="empty-state">
+        <p class="empty-state__title"><%= t("listing.empty.#{@group}") %></p>
+      </div>
+    <% end %>
+  <% end %>
+</div>

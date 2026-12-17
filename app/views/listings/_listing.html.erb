@@ -1,0 +1,29 @@
+<article class="listing-card">
+  <div class="date-tab" aria-hidden="true">
+    <span class="date-tab__day"><%= l(listing.starts_at, format: "%-d") %></span>
+    <span class="date-tab__month"><%= l(listing.starts_at, format: "%b") %></span>
+  </div>
+
+  <div class="listing-card__body">
+    <p class="listing-card__category"><%= category_label(listing.category) %></p>
+    <h3 class="listing-card__title">
+      <%= link_to listing, data: { turbo_frame: "_top" } do %>
+        <span class="drawn-title"><%= listing.title %></span>
+      <% end %>
+    </h3>
+    <p class="listing-card__description"><%= truncate(listing.description, length: 110) %></p>
+
+    <p class="listing-card__facts">
+      <%= listing_time_range(listing) %><br>
+      <% if listing.group == "active" %>
+        <span class="countdown"><%= days_left_label(listing) %></span><br>
+      <% end %>
+      <%= [ listing.location.presence, "#{listing.participations_count} / #{listing.capacity} kişi" ].compact.join(" · ") %><br>
+      <span class="listing-card__owner"><%= listing.user.name %> · <%= department_label(listing.user.department) %></span>
+    </p>
+  </div>
+
+  <% if (stamp = listing_stamp(listing)) %>
+    <span class="stamp stamp--<%= stamp[:style] %>"><%= stamp[:label] %></span>
+  <% end %>
+</article>
