@@ -1,7 +1,0 @@
-<div class="field">
-  <%= form.label :department %>
-  <%= form.select :department, User::DEPARTMENTS.sort.map { |code| [ department_label(code), code ] },
-        { include_blank: "Seç…" }, required: true %>
-</div>
-
-<%= render "shared/counted_field", form: form, attribute: :about, max: User::ABOUT_MAX_LENGTH, textarea: true, field_options: { placeholder: "Opsiyonel" } %>
