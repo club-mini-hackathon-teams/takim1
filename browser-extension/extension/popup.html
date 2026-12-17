@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><style>
+body{width:320px;margin:0;padding:16px;box-sizing:border-box;font:14px/1.45 system-ui,sans-serif;color:#1c2733;background:#fff}
+h1{font-size:16px;margin:0 0 4px}h2{font-size:14px;margin:16px 0 4px}p{margin:4px 0 12px}
+ul{padding:0;margin:0;list-style:none}li{padding:8px 0;border-top:1px solid #dde3ea}small{color:#536270}
+label{display:block;margin-bottom:4px}input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #9aa7b4;border-radius:6px;font:inherit}
+button{margin-top:12px;width:100%;padding:9px;border:0;border-radius:6px;background:#14588f;color:#fff;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}button.link{width:auto;margin:0;padding:0;background:none;color:#14588f;text-decoration:underline}
+#status:not(:empty){margin-top:12px}#status.bad{color:#a32020}#status.good{color:#1b6e3c}[hidden]{display:none}
+</style></head><body>
+<h1>GE250 Hatırlatıcı</h1>
+<form id="emailForm" hidden>
+  <p>SRS'de Register'a bastığın etkinlikler için 3 saat önce mail atar.</p>
+  <label for="email">Bilkent mailin</label>
+  <input id="email" type="email" required placeholder="ad.soyad@ug.bilkent.edu.tr">
+  <button>Devam et</button>
+</form>
+<form id="codeForm" hidden>
+  <p>Mailine 6 haneli bir kod gönderdik. Gelmediyse spam klasörüne bak.</p>
+  <label for="code">Kod</label>
+  <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+  <button>Doğrula</button>
+  <p style="margin-top:12px"><button type="button" class="link" id="back">Maili değiştir</button></p>
+</form>
+<section id="ready" hidden>
+  <p>Hatırlatmalar <strong id="address"></strong> adresine gider. <button type="button" class="link" id="logout">Değiştir</button></p>
+  <h2>Yaklaşan etkinliklerin</h2><ul id="list"></ul>
+</section>
+<div id="status" role="status"></div>
+<script src="popup.js"></script></body></html>

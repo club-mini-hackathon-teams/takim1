@@ -38,3 +38,7 @@ Durdurmak için `Ctrl+C` veya `docker compose down`.
 - **3000 portu dolu:** Portu kullanan diğer uygulamayı kapatın ya da `docker-compose.yml` içinde `"3000:3000"` satırını örn. `"3001:3000"` yapıp http://localhost:3001 adresini kullanın.
 - **Veritabanını sıfırlama:** `docker compose exec web bin/rails db:reset` veya her şeyi silip baştan başlamak için `docker compose down -v && docker compose up --build` (veritabanı ve gem volume'leri silinir).
 - **Gem bulunamadı hatası:** `docker compose exec web bundle install` çalıştırın ya da `docker compose up --build` ile yeniden başlatın.
+
+## GE250 Hatırlatıcı (Chrome eklentisi)
+
+SRS'de kayıt olunan GE250/251 etkinliklerini 3 saat önce maille hatırlatır. Rails uygulamasından bağımsız çalışır; kurulum ve geliştirme: [browser-extension/README.md](browser-extension/README.md).

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "GE250 Hatırlatıcı",
+  "version": "2.0.0",
+  "description": "SRS'de Register'a bastığın GE250/251 etkinliği için 3 saat önce mail gönderir.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["https://script.google.com/*", "https://script.googleusercontent.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://stars.bilkent.edu.tr/ge250/*"], "js": ["parser.js", "content.js"], "run_at": "document_idle" }
+  ],
+  "action": { "default_title": "GE250 Hatırlatıcı", "default_popup": "popup.html" }
+}
