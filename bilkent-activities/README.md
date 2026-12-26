@@ -1,31 +1,36 @@
-# Bilkent Activities
+<a href="https://github.com/club-mini-hackathon-teams/takim1/tree/main/bilkent-activities"><picture><source media="(prefers-color-scheme: dark) and (max-width: 500px)" srcset="docs/hero-dark-narrow.svg"><source media="(max-width: 500px)" srcset="docs/hero-light-narrow.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.svg"><img src="docs/hero-light.svg" alt="Bilkent Activities: kampüste ne varsa tek panoda" width="100%"></picture></a>
 
-**SRS'teki GE 250 etkinlikleri ve kampüs etkinlikleri tek panoda; SRS'te kaydolduğun etkinliği unutmazsın.**
+SRS'teki GE 250 etkinlikleri ve kampüs etkinlikleri aynı panoda durur. SRS'te kaydolduğun etkinlik için **1 gün** ve **2 saat** kala mail gelir.
 
-GDGoC Bilkent Mini Hackathon · Takım 1
+<sub>GDGoC Bilkent Mini Hackathon · Takım 1</sub>
 
----
+## Neden
 
-## Problem
-
-- Okul genelindeki etkinlikler e-postayla geliyor, ama kulüp etkinlikleri ve GE 250 aktiviteleri gelen kutusunda kayboluyor.
-- Öğrenciler GE 250 (Collegiate Activities) için etkinliklere SRS üzerinden kaydoluyor, sonra etkinliği unutuyor.
+- Okul genelindeki etkinlikler e-postayla geliyor; kulüp etkinlikleri ve GE 250 aktiviteleri gelen kutusunda kayboluyor.
+- Öğrenciler GE 250 (Collegiate Activities) etkinliklerine SRS'ten kaydoluyor, sonra unutuyor.
 - Kampüste neler olduğunu tek yerden gösteren bir platform yok.
 
-## Çözüm
+## Pano
 
-| Parça | Ne yapıyor |
-|---|---|
-| **Web sitesi** | Email ve şifre ile kayıt (hatırlatmalar bu adrese gider). Etkinlik panosu: etkinlikler mantar panoya iğnelenmiş notlar olarak görünür; iki sekme var ("Güncel etkinlikler" ve "Geçmiş etkinlikler"), sayfa başına 10 etkinlik ve sayfalama. Etkinlik detayı, katıl/ayrıl, Google Takvime ekle. **Panom**: giriş yapan kullanıcının kendi mantar panosu; bu haftanın etkinlikleri birkaç sıra halinde, yanında küçük yapışkan notlar (bu hafta, SRS kaydı, sıradaki hatırlatma). Güncel bir etkinlik notunu Panom'a (ya da sürüklerken ekranın üstünde beliren "📌 Panoma bırak" şeridine; sayfanın altından da çalışır) sürükleyince katılırsın. Panom'daki notu ekranın sol/sağ kenarında beliren kırmızı "İptal" şeritlerine sürükleyince not ve hatırlatması kalkar (SRS kaydı korunur, sadece hatırlatması kapanır). Geçmiş etkinlikler sürüklenemez. Profilde hatırlatmalar: her biri iptal edilip tekrar kurulabilir, demo için "Şimdi gönder" ile hemen gönderilebilir. Hiçbir yerde sayfa yenilenmez: Turbo + Stimulus ile sadece değişen kısım güncellenir. Sağ üstte tema düğmesi (Kâğıt / Gece / Bilkent), daire şeklinde açılan geçiş animasyonuyla; seçim localStorage'da saklanır. Etkileşimli arka plan: farenin arkasında kare pikseller temanın renkleriyle yanıp söner. |
-| **Admin eklentisi** | Admin SRS'te GE 250 sayfasındayken eklenti simgesine tıklar; eklenti sayfanın GE 250 olduğunu kontrol eder ve **"Activities"** tablosundaki etkinlikleri siteye aktarır ("Past Activities" ve "Registered Activities" aktarılmaz). Etkinlikler panoda **GE 250** mührüyle görünür. |
-| **Öğrenci eklentisi** | Öğrenci SRS'te Register'a basıp onaylar, SRS kaydı kabul ederse etkinlikten 1 gün ve 2 saat önce hatırlatma gönderilir. SRS'te Cancel ile iptal ederse hatırlatma silinir. Etkinlik dolu çıkarsa hiçbir şey kurulmaz. |
-| **Hatırlatma maili** | Zamanı gelen hatırlatma [Resend](https://resend.com) ile mail olarak gönderilir (`RESEND_API_KEY` yoksa sunucu konsoluna yazılır). Her hatırlatma bir kez gider; iptal edilen hiç gitmez. |
+<img src="docs/pano.jpg" alt="Üstte öğrencinin kendi panosu, altta tarih, yer ve GE 250 mührüyle iğnelenmiş güncel etkinlikler" width="100%">
 
-### SRS'teki "dolu" ve "iptal" durumları
-SRS'te Register'a basınca `confirm()` çıkıyor; OK'tan sonra etkinlik doluysa `alert()` geliyor. Öğrenci kaydını Cancel ile iptal de edebiliyor.
+- Etkinlikler mantar panoya iğnelenmiş notlardır: güncel ve geçmiş sekmeleri, sayfa başına 10 etkinlik.
+- **Panom** sana aittir. Bir notu Panom'a sürükle, katılırsın; ekranın kenarındaki "İptal" şeridine sürükle, not ve hatırlatması kalkar.
+- SRS kaydın bundan etkilenmez, sadece hatırlatması kapanır. Geçmiş etkinlikler sürüklenemez.
+- Etkinlik sayfasından katılabilir, ayrılabilir ve Google Takvim'e ekleyebilirsin.
+- Sayfa yenilenmez: Turbo ve Stimulus yalnızca değişen kısmı günceller.
 
-- Öğrenci eklentisi `confirm`/`alert`'i sayfanın kendi bağlamında sarmalar ve anında geri bildirim verir: "Kayıt gönderildi…", "Etkinlik dolu, hatırlatma kurulmadı."
-- **Asıl doğruluk kaynağı sayfadaki kayıt listesidir.** Her ziyarette listenin tamamı gönderilir, sunucu farkı hesaplar. Böylece dolu çıkan etkinlik, iptal edilen kayıt ve telefondan yapılan kayıt kendiliğinden doğru işlenir. Aynı liste iki kez gönderilirse hiçbir şey değişmez.
+### Hatırlatmalar
+
+<img src="docs/hatirlatmalar.jpg" alt="Profil sayfasındaki hatırlatma listesi: her satırda etkinlik, gönderim zamanı, İptal et ve Şimdi gönder" width="100%">
+
+Her hatırlatma bir kez gider, iptal edilen hiç gitmez. Profilinden iptal edip yeniden kurabilir, demo için **Şimdi gönder** ile hemen yollayabilirsin.
+
+### Üç tema
+
+| Kâğıt | Gece | Bilkent |
+|---|---|---|
+| <img src="docs/tema-kagit.jpg" alt="Kâğıt teması" width="260"> | <img src="docs/tema-gece.jpg" alt="Gece teması" width="260"> | <img src="docs/tema-bilkent.jpg" alt="Bilkent teması" width="260"> |
 
 ## Nasıl çalışıyor
 
@@ -43,6 +48,23 @@ flowchart LR
   E --> G[Hatırlatma servisi<br/>1 gün ve 2 saat kala]
 ```
 
+| Parça | Ne yapıyor |
+|---|---|
+| **Admin eklentisi** | SRS'teki GE 250 sayfasında simgesine tıklanınca "Activities" tablosunu siteye aktarır. "Past Activities" ve "Registered Activities" aktarılmaz. |
+| **Öğrenci eklentisi** | SRS kaydı kabul edince hatırlatmaları kurar, SRS'te Cancel'a basılınca siler. Etkinlik doluysa hiçbir şey kurmaz. |
+| **Hatırlatma servisi** | Zamanı gelen maili [Resend](https://resend.com) ile gönderir. `RESEND_API_KEY` yoksa sunucu konsoluna yazar. |
+
+<details>
+<summary><b>SRS'te etkinlik dolu çıkarsa ya da kayıt iptal edilirse</b></summary>
+<br>
+
+SRS'te Register'a basınca `confirm()` çıkıyor; OK'tan sonra etkinlik doluysa `alert()` geliyor. Öğrenci kaydını Cancel ile iptal de edebiliyor.
+
+- Öğrenci eklentisi `confirm`/`alert`'i sayfanın kendi bağlamında sarmalar ve anında geri bildirim verir: "Kayıt gönderildi…", "Etkinlik dolu, hatırlatma kurulmadı."
+- **Asıl doğruluk kaynağı sayfadaki kayıt listesidir.** Her ziyarette listenin tamamı gönderilir, sunucu farkı hesaplar. Böylece dolu çıkan etkinlik, iptal edilen kayıt ve telefondan yapılan kayıt kendiliğinden doğru işlenir. Aynı liste iki kez gönderilirse hiçbir şey değişmez.
+
+</details>
+
 ## Kurulum
 
 Gereksinim: **Node.js 22.5+** (veritabanı için Node'un yerleşik `node:sqlite` modülü kullanılıyor; ayrı bir veritabanı sunucusu gerekmez).
@@ -56,7 +78,9 @@ cp .env.example .env   # isteğe bağlı: RESEND_API_KEY, PORT, SITE_URL
 npm start        # http://localhost:3001 (.env'deki PORT; yoksa 3000)
 ```
 
-**Mail (Resend):** resend.com'da hesap açıp bir API anahtarı oluştur ve `.env` içindeki `RESEND_API_KEY`'e yaz. Doğrulanmış bir alan adı yokken Resend yalnızca `onboarding@resend.dev` adresinden ve **Resend hesabının kendi mail adresine** gönderir; herkese göndermek için alan adını doğrulayıp `MAIL_FROM`'u değiştir.
+<details>
+<summary><b>Demo hesapları</b></summary>
+<br>
 
 `npm run seed` 30 etkinlik (22 güncel, 8 geçmiş) ve 7 hesap yükler:
 
@@ -65,7 +89,18 @@ npm start        # http://localhost:3001 (.env'deki PORT; yoksa 3000)
 | Admin | `admin@bilkent.edu.tr` | `password123` |
 | Öğrenci | `ogrenci01@ug.bilkent.edu.tr` … `ogrenci06@…` | `password123` |
 
+</details>
+
+<details>
+<summary><b>Mail gönderimi (Resend)</b></summary>
+<br>
+
+Resend.com'da hesap açıp bir API anahtarı oluştur ve `.env` içindeki `RESEND_API_KEY`'e yaz. Doğrulanmış bir alan adı yokken Resend yalnızca `onboarding@resend.dev` adresinden ve **Resend hesabının kendi mail adresine** gönderir; herkese göndermek için alan adını doğrulayıp `MAIL_FROM`'u değiştir.
+
+</details>
+
 ### Eklentiler
+
 1. Chrome'da `chrome://extensions`, sonra **Geliştirici modu**, sonra **Paketlenmemiş öğe yükle**: `extensions/admin` ve `extensions/student`.
 2. Aynı tarayıcıda siteye giriş yap. Token ya da ayar yok: eklenti, sitede kim giriş yaptıysa onun adına çalışır (site başka adresteyse popup'taki "Site adresi"nden değiştir; varsayılan `http://localhost:3001`).
 3. **Admin:** SRS'te GE 250 sayfasındayken admin eklentisinin simgesine tıkla. "Activities" tablosundaki etkinlikler siteye aktarılır ("Past Activities" ve "Registered Activities" aktarılmaz).
@@ -73,7 +108,17 @@ npm start        # http://localhost:3001 (.env'deki PORT; yoksa 3000)
 
 Ayrıntılar: [`extensions/README.md`](extensions/README.md). SRS sayfasının yapısı değişirse sadece `srs-selectors.js` güncellenir.
 
-## API
+## Gizlilik ve güvenlik
+
+- Eklentiler sadece `stars.bilkent.edu.tr` üzerindeki GE 250 sayfasında (`/ge250/srs/`) çalışır. Şifre ya da çerez okumaz, kullanıcı adına tıklamaz veya kayıt yapmaz.
+- Eklentiler siteyle, kullanıcının sitedeki oturumuyla konuşur; başka bir siteye veri gitmez. Admin işlemleri sunucuda ayrıca kontrol edilir.
+- Şifreler `scrypt` ile hash'lenir. SRS'ten gelen metinler sayfada her zaman kaçışlanarak (escape) gösterilir.
+
+## Geliştirme
+
+<details>
+<summary><b>API</b></summary>
+<br>
 
 Eklentiler isteği tarayıcıdaki site oturumuyla (çerez) yapar. Betikler için `Authorization: Bearer <api_token>` da çalışır. Giriş yoksa yanıt `401` olur.
 
@@ -106,7 +151,11 @@ PUT /api/registrations
 - `srs_ids` hiç gönderilmezse yanıt `400` olur ve hiçbir şey değişmez.
 - Geçersiz etkinlik satırları `422` ile ve hangi `srs_id`'de olduğu belirtilerek döner; geçerli satırlar yine de kaydedilir.
 
-## Proje yapısı
+</details>
+
+<details>
+<summary><b>Proje yapısı</b></summary>
+<br>
 
 ```text
 src/
@@ -126,7 +175,11 @@ extensions/student  SRS kayıtlarını senkronize eden eklenti
 test/               node:test testleri
 ```
 
-## Test
+</details>
+
+<details>
+<summary><b>Testler</b></summary>
+<br>
 
 ```bash
 npm test                                   # web, API ve uçtan uca akış testleri
@@ -137,12 +190,19 @@ node extensions/fixtures/check-parser.mjs  # SRS sayfası parser'ı (örnek sayf
 
 Eklentiler gerçek SRS GE 250 sayfasında da denendi: admin eklentisi Activities tablosundaki 56 etkinliği hatasız aktardı, öğrenci eklentisi 16 kaydı doğru okudu.
 
-## Gizlilik ve güvenlik
-- Eklentiler sadece `stars.bilkent.edu.tr` üzerindeki GE 250 sayfasında (`/ge250/srs/`) çalışır. Şifre ya da çerez okumaz, kullanıcı adına tıklamaz veya kayıt yapmaz.
-- Eklentiler siteyle, kullanıcının sitedeki oturumuyla konuşur; başka bir siteye veri gitmez. Admin işlemleri sunucuda ayrıca kontrol edilir.
-- Şifreler `scrypt` ile hash'lenir. SRS'ten gelen metinler sayfada her zaman kaçışlanarak (escape) gösterilir.
+</details>
+
+<details>
+<summary><b>Süreç</b></summary>
+<br>
+
+- Her değişiklik kendi branch'inde geliştirildi (`feat/`, `fix/`, `test/`, `docs/`, `chore/`), commit mesajları Conventional Commits formatında yazıldı ve PR ile `main`'e birleştirildi.
+- Proje önce Rails ile başladı. Hackathon kuralı yalnızca JavaScript, TypeScript veya Python'a izin verdiği için Node.js'e (Express + EJS + SQLite) taşındı.
+
+</details>
 
 ## Yol haritası
+
 - Okul duyuru maillerini **Gemini API** ile etkinliğe çevirmek
 - Doğrulanmış alan adıyla herkese mail, SMS hatırlatması
 - Öğrenci Etkinlikleri Birimi onaylı kulüp hesapları
@@ -150,12 +210,4 @@ Eklentiler gerçek SRS GE 250 sayfasında da denendi: admin eklentisi Activities
 
 ## Takım
 
-| Ad | Rol |
-|---|---|
-| _isim_ | _rol_ |
-| _isim_ | _rol_ |
-| _isim_ | _rol_ |
-
-## Süreç
-- Her değişiklik kendi branch'inde geliştirildi (`feat/`, `fix/`, `test/`, `docs/`, `chore/`), commit mesajları Conventional Commits formatında yazıldı ve PR ile `main`'e birleştirildi.
-- Proje önce Rails ile başladı. Hackathon kuralı yalnızca JavaScript, TypeScript veya Python'a izin verdiği için Node.js'e (Express + EJS + SQLite) taşındı.
+[akifnar](https://github.com/akifnar) · [berkeerdogan06](https://github.com/berkeerdogan06) · [ens159](https://github.com/ens159) · [yusifahmadzada2008](https://github.com/yusifahmadzada2008) · [akinerdemkagan-c](https://github.com/akinerdemkagan-c)
