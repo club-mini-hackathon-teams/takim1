@@ -1,4 +1,4 @@
-# Bilkent Activities
+<a href="https://github.com/club-mini-hackathon-teams/takim1/tree/main/bilkent-activities"><picture><source media="(prefers-color-scheme: dark) and (max-width: 500px)" srcset="bilkent-activities/docs/hero-dark-narrow.svg"><source media="(max-width: 500px)" srcset="bilkent-activities/docs/hero-light-narrow.svg"><source media="(prefers-color-scheme: dark)" srcset="bilkent-activities/docs/hero-dark.svg"><img src="bilkent-activities/docs/hero-light.svg" alt="Bilkent Activities: kampüste ne varsa tek panoda" width="100%"></picture></a>
 
 > Bu repoda iki proje var:
 > - [`bilkent-activities/`](bilkent-activities/): etkinlik sitesi ve SRS GE 250 Chrome eklentileri (bu README)
